@@ -48,6 +48,8 @@ export const CATEGORY_COLORS: Record<string, { label: string; color: string; bg:
   petroleo: { label: "Petróleo", color: "#0F766E", bg: "#F0FDFA" },
   celeste: { label: "Celeste", color: "#0369A1", bg: "#F0F9FF" },
   ardosia: { label: "Ardósia", color: "#334155", bg: "#F1F5F9" },
+  android: { label: "Android", color: "#2F7D32", bg: "#EEF8EC" },
+  ios: { label: "iOS", color: "#0A62C9", bg: "#EAF3FF" },
 };
 
 export type CategoryInput = string | { slug: string; icon?: string | null; color?: string | null; name?: string };
