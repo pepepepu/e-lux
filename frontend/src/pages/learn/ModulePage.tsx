@@ -1,4 +1,4 @@
-import { ArrowLeft, ArrowRight, Stack } from "@phosphor-icons/react";
+import { ArrowRight, Stack } from "@phosphor-icons/react";
 import { Link, useNavigate, useParams } from "react-router";
 import { learnApi, type LearnModule } from "../../api/learn";
 import { CategoryBadges } from "../../components/CategoryBadge";
@@ -12,6 +12,7 @@ import { AppShell, useShell } from "../../layout/AppShell";
 import { LoadingState } from "../../components/StateViews";
 import { isNotFoundError } from "../../api/client";
 import { NotFoundPage } from "../NotFoundPage";
+import { BackButton } from "../../components/BackButton";
 
 export function ModulePage() {
   const { id = "" } = useParams();
@@ -87,9 +88,11 @@ function ModuleOverview({ data, onEnrollmentChange }: { data: LearnModule; onEnr
 
   return (
     <div className="page">
-      <button type="button" className="btn btn--ghost mobile-only" onClick={showList}>
-        <ArrowLeft size={18} /> Ver trilha
-      </button>
+      <BackButton fallback="/modules">
+        <button type="button" className="btn btn--ghost mobile-only" onClick={showList}>
+          Ver trilha
+        </button>
+      </BackButton>
 
       <header className="course-header" style={{ margin: 0 }}>
         <LevelShape level="module" icon={Stack} size={56} category={data.categories[0]} />

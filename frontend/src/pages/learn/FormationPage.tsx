@@ -1,4 +1,4 @@
-import { ArrowLeft, GraduationCap, Stack } from "@phosphor-icons/react";
+import { GraduationCap, Stack } from "@phosphor-icons/react";
 import { Link, useParams } from "react-router";
 import { learnApi } from "../../api/learn";
 import { CategoryBadges } from "../../components/CategoryBadge";
@@ -12,6 +12,7 @@ import { AppShell, useShell } from "../../layout/AppShell";
 import { LoadingState } from "../../components/StateViews";
 import { isNotFoundError } from "../../api/client";
 import { NotFoundPage } from "../NotFoundPage";
+import { BackButton } from "../../components/BackButton";
 
 export function FormationPage() {
   const { id = "" } = useParams();
@@ -70,9 +71,11 @@ function FormationOverview({
   const next = data.modules.find((m) => m.progress.ratio < 1);
   return (
     <div className="page">
-      <button type="button" className="btn btn--ghost mobile-only" onClick={showList}>
-        <ArrowLeft size={18} /> Módulos
-      </button>
+      <BackButton fallback="/formations">
+        <button type="button" className="btn btn--ghost mobile-only" onClick={showList}>
+          Ver módulos
+        </button>
+      </BackButton>
       <header className="course-header" style={{ margin: 0 }}>
         <LevelShape level="formation" icon={GraduationCap} size={60} category={data.categories[0]} />
         <div className="course-header__text">

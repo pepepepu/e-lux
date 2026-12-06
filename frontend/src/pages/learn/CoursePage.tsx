@@ -17,6 +17,7 @@ import { LoadingState } from "../../components/StateViews";
 import { invalidateQueries } from "../../lib/queryCache";
 import { isNotFoundError } from "../../api/client";
 import { NotFoundPage } from "../NotFoundPage";
+import { BackButton } from "../../components/BackButton";
 
 export function CoursePage() {
   const { courseId = "", lessonId } = useParams();
@@ -48,10 +49,10 @@ export function CoursePage() {
     >
       {course.error !== null && <FormErrors error={course.error} />}
       {data && !data.enrollment.isEnrolled && (
-        <CourseLanding course={data} onEnrollmentChange={() => void course.reload()} />
+        <CourseLanding course={data} backTo={upTarget(data, fromModule)} onEnrollmentChange={() => void course.reload()} />
       )}
       {data && data.enrollment.isEnrolled && !data.isAccessible && (
-        <LockedCourse course={data} onEnrollmentChange={() => void course.reload()} />
+        <LockedCourse course={data} backTo={upTarget(data, fromModule)} onEnrollmentChange={() => void course.reload()} />
       )}
       {data && data.isAccessible && data.lessons.length === 0 && (
         <p className="muted">Este curso ainda não tem aulas.</p>
@@ -68,6 +69,7 @@ export function CoursePage() {
           key={lessonId}
           lessonId={lessonId}
           fromModule={fromModule}
+          up={upTarget(data, fromModule)}
           onProgress={() => void course.reload()}
         />
       )}
@@ -143,9 +145,27 @@ function LessonColumn({
   );
 }
 
-function CourseLanding({ course, onEnrollmentChange }: { course: LearnCourse; onEnrollmentChange: () => void }) {
+function upTarget(course: LearnCourse, fromModule: string | null) {
+  const mod = course.modules.find((m) => m.module.id === fromModule) ?? course.modules[0];
+  return mod
+    ? { to: `/learn/modules/${mod.module.id}`, label: "Voltar ao módulo" }
+    : { to: "/courses", label: "Voltar aos cursos" };
+}
+
+type UpTarget = ReturnType<typeof upTarget>;
+
+function CourseLanding({
+  course,
+  backTo,
+  onEnrollmentChange,
+}: {
+  course: LearnCourse;
+  backTo: UpTarget;
+  onEnrollmentChange: () => void;
+}) {
   return (
     <div className="page">
+      <BackButton fallback={backTo.to} />
       <header className="course-header" style={{ margin: 0 }}>
         <LevelShape level="course" icon={BookOpenText} size={56} category={course.categories[0]} />
         <div className="course-header__text">
@@ -188,9 +208,18 @@ function CourseLanding({ course, onEnrollmentChange }: { course: LearnCourse; on
   );
 }
 
-function LockedCourse({ course, onEnrollmentChange }: { course: LearnCourse; onEnrollmentChange: () => void }) {
+function LockedCourse({
+  course,
+  backTo,
+  onEnrollmentChange,
+}: {
+  course: LearnCourse;
+  backTo: UpTarget;
+  onEnrollmentChange: () => void;
+}) {
   return (
     <div className="page">
+      <BackButton fallback={backTo.to} />
       <div className="empty card">
         <LevelShape level="course" icon={Lock} size={64} />
         <h2>{course.title} ainda está bloqueado</h2>
@@ -227,10 +256,12 @@ function LockedCourse({ course, onEnrollmentChange }: { course: LearnCourse; onE
 function LessonReader({
   lessonId,
   fromModule,
+  up,
   onProgress,
 }: {
   lessonId: string;
   fromModule: string | null;
+  up: UpTarget;
   onProgress: () => void;
 }) {
   const navigate = useNavigate();
@@ -283,9 +314,11 @@ function LessonReader({
 
   return (
     <>
-      <button type="button" className="btn btn--ghost mobile-only no-print" onClick={showList} style={{ marginBottom: 12 }}>
-        <ArrowLeft size={18} /> Aulas
-      </button>
+      <BackButton to={up.to} label={up.label}>
+        <button type="button" className="btn btn--ghost mobile-only" onClick={showList}>
+          Ver aulas
+        </button>
+      </BackButton>
 
       <header className="course-header no-print">
         <LevelShape level="course" icon={BookOpenText} size={44} />
