@@ -58,7 +58,6 @@ const CONFIG: Record<Level, LevelConfig> = {
 
 const GROUP_KEY = "elux:catalog-grouped";
 
-/** Telas de Formações, Módulos e Cursos (mesma estrutura, níveis diferentes). */
 export function CatalogPage({ level }: { level: Level }) {
   const config = CONFIG[level];
   const { data, loading, error, reload } = useCatalog();
@@ -183,7 +182,6 @@ export function CatalogPage({ level }: { level: Level }) {
   );
 }
 
-/** Filtro por categoria: chips coloridos com contagem, acima da grade. */
 function CategoryChips({
   total,
   categories,
@@ -211,7 +209,6 @@ function CategoryChips({
             type="button"
             className="filter-chip filter-chip--category"
             aria-pressed={active}
-            // clicar de novo no filtro ativo volta para "Todas"
             onClick={() => onSelect(active ? null : category.slug)}
             style={{ "--cat": style.color, "--cat-bg": style.bg } as CSSProperties}
           >

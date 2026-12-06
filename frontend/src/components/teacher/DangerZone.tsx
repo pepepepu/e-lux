@@ -1,10 +1,6 @@
 import { Archive, ArrowCounterClockwise, Trash } from "@phosphor-icons/react";
 import { useState } from "react";
 
-/**
- * Arquivar (reversível, some para os alunos) e Excluir (definitivo, com
- * confirmação explícita em dois passos).
- */
 export function DangerZone({
   isArchived,
   busy,

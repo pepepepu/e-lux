@@ -5,7 +5,6 @@ export type CourseStatus = "COMPLETED" | "AVAILABLE" | "LOCKED";
 
 export type EnrollmentType = "courses" | "modules" | "formations";
 
-/** isEnrolled: pode estudar (direto ou por um nível acima) · isDirect: matriculou-se neste item */
 export type Enrollment = { isEnrolled: boolean; isDirect: boolean };
 
 export type ProgressSummary = {
@@ -71,7 +70,6 @@ export type LearnCourse = {
   isCompleted: boolean;
   enrollment: Enrollment;
   isUnlocked: boolean;
-  /** matriculado E desbloqueado */
   isAccessible: boolean;
   nextLessonId: string | null;
   modules: { module: { id: string; title: string }; isUnlocked: boolean; position: number; missing: { id: string; title: string }[] }[];

@@ -11,21 +11,17 @@ import { NotFoundPage } from "./pages/NotFoundPage";
 import { HomePage } from "./pages/student/HomePage";
 import { TeacherRoutes } from "./pages/teacher/TeacherRoutes";
 
-
-/** Professor cai direto no painel; aluno, no início dele. */
 function HomeRoute() {
   const { user } = useAuth();
   return user?.role === "TEACHER" ? <Navigate to="/teacher" replace /> : <HomePage />;
 }
 
-// Cada página monta o próprio <AppShell> (com ou sem coluna de trilha).
 export default function App() {
   return (
     <Routes>
       <Route path="/login" element={<AuthScreen mode="login" />} />
       <Route path="/register" element={<AuthScreen mode="register" />} />
 
-      {/* Aluno e professor */}
       <Route path="/" element={<ProtectedRoute><HomeRoute /></ProtectedRoute>} />
       <Route path="/formations" element={<ProtectedRoute><CatalogPage key="formation" level="formation" /></ProtectedRoute>} />
       <Route path="/modules" element={<ProtectedRoute><CatalogPage key="module" level="module" /></ProtectedRoute>} />
@@ -36,7 +32,6 @@ export default function App() {
       <Route path="/learn/courses/:courseId" element={<ProtectedRoute><CoursePage /></ProtectedRoute>} />
       <Route path="/learn/courses/:courseId/:lessonId" element={<ProtectedRoute><CoursePage /></ProtectedRoute>} />
 
-      {/* Só professor */}
       <Route path="/teacher/*" element={<ProtectedRoute roles={["TEACHER"]}><TeacherRoutes /></ProtectedRoute>} />
 
       <Route path="*" element={<NotFoundPage />} />

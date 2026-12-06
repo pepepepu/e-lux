@@ -1,10 +1,6 @@
 import { useRef, type ReactNode } from "react";
 import { dur, gsap, stagger, useGSAP } from "../lib/motion";
 
-/**
- * Anima a entrada dos filhos diretos em cascata.
- * Troque `animationKey` (ex.: id do módulo) para animar de novo.
- */
 export function StaggerList({
   children,
   animationKey,

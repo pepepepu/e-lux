@@ -29,7 +29,6 @@ type ToastOptions = { description?: string; duration?: number };
 type ToastApi = {
   success: (title: string, options?: ToastOptions) => void;
   info: (title: string, options?: ToastOptions) => void;
-  /** Aceita texto ou o próprio erro (ApiError vira a mensagem da API). */
   error: (titleOrError: unknown, options?: ToastOptions) => void;
   dismiss: (id: number) => void;
   clear: () => void;
@@ -41,7 +40,6 @@ const DEFAULT_DURATION: Record<ToastKind, number> = { success: 3500, info: 4000,
 export function errorMessage(error: unknown): string {
   if (error instanceof ApiError) return error.message;
   if (error instanceof Error && error.message) {
-    // fetch falhou de vez (servidor fora / sem internet)
     if (error instanceof TypeError) return "Não foi possível falar com o servidor";
     return error.message;
   }
@@ -58,14 +56,12 @@ export function ToastProvider({ children }: { children: ReactNode }) {
 
   const remove = useCallback((id: number) => setToasts((list) => list.filter((t) => t.id !== id)), []);
 
-  // Marca como "saindo" para a animação de saída rodar antes de remover
   const dismiss = useCallback(
     (id: number) => setToasts((list) => list.map((t) => (t.id === id ? { ...t, leaving: true } : t))),
     [],
   );
 
   const push = useCallback((kind: ToastKind, title: string, options: ToastOptions = {}) => {
-    // Evita toasts duplicados disparados em sequência (ex.: duplo clique)
     const key = `${kind}:${title}:${options.description ?? ""}`;
     const now = Date.now();
     if ((recent.current.get(key) ?? 0) > now - 1200) return;
@@ -107,8 +103,6 @@ export function useToast() {
   return context;
 }
 
-// ---------------------------------------------------------------------
-
 function ToastViewport({
   toasts,
   onDismiss,
@@ -145,12 +139,10 @@ function ToastCard({
   const ref = useRef<HTMLDivElement>(null);
   const [paused, setPaused] = useState(false);
 
-  // Entrada
   useGSAP(() => {
     gsap.from(ref.current, { y: -12, scale: 0.97, autoAlpha: 0, duration: dur(0.3), ease: "power3.out" });
   });
 
-  // Saída (depois remove do estado)
   useGSAP(
     () => {
       if (!toast.leaving) return;
@@ -170,7 +162,6 @@ function ToastCard({
     { dependencies: [toast.leaving] },
   );
 
-  // Some sozinho (pausa com o mouse em cima ou com foco no toast)
   useEffect(() => {
     if (paused || toast.leaving) return;
     const timer = window.setTimeout(() => onDismiss(toast.id), toast.duration);

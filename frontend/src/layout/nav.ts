@@ -16,14 +16,12 @@ export type NavItem = {
   label: string;
   icon: Icon;
   end?: boolean;
-  /** Onde aparece: "both" (padrão), só na sidebar (desktop) ou só na barra inferior (mobile). */
   show?: "both" | "desktop" | "mobile";
 };
 
-// Experiências separadas: o aluno estuda, o professor gerencia.
 const STUDENT_NAV: NavItem[] = [
   { to: "/", label: "Início", icon: House, end: true },
-  { to: "/search", label: "Buscar", icon: MagnifyingGlass, show: "mobile" }, // no desktop: campo na sidebar
+  { to: "/search", label: "Buscar", icon: MagnifyingGlass, show: "mobile" },
   { to: "/formations", label: "Formações", icon: GraduationCap },
   { to: "/modules", label: "Módulos", icon: Stack },
   { to: "/courses", label: "Cursos", icon: BookOpenText },

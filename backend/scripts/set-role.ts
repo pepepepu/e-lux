@@ -2,10 +2,6 @@ import "dotenv/config";
 import { PrismaNeon } from "@prisma/adapter-neon";
 import { PrismaClient } from "../src/generated/prisma/client";
 
-// Define o papel de um usuário já cadastrado.
-// Uso: npm run user:role -- email@exemplo.com TEACHER
-//      npm run user:role -- email@exemplo.com STUDENT
-
 const [emailArg, roleArg] = process.argv.slice(2);
 const email = emailArg?.trim().toLowerCase();
 const role = roleArg?.trim().toUpperCase();

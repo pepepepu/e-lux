@@ -3,7 +3,6 @@ import type { ReactElement } from "react";
 import { CategoryBadges, type CategoryRef } from "./CategoryBadge";
 import { ProgressBar } from "./Progress";
 
-/** Status vindo da API (etapa 4): COMPLETED se concluído; AVAILABLE se desbloqueado; senão LOCKED. */
 export type CourseStatus = "COMPLETED" | "AVAILABLE" | "LOCKED";
 
 export type CourseCardProps = {
@@ -15,7 +14,6 @@ export type CourseCardProps = {
   status: CourseStatus;
   selected?: boolean;
   onSelect?: () => void;
-  /** Mostra o número da posição no card (desligado dentro da trilha, onde o nó já mostra). */
   showPosition?: boolean;
 };
 

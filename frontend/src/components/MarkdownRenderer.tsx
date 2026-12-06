@@ -28,8 +28,6 @@ function YouTubeEmbed({ id, url }: { id: string; url: string }) {
 
 type HastChild = { type: string; tagName?: string; properties?: { href?: unknown }; value?: string };
 
-// Um parágrafo que contém SÓ um link do YouTube vira player embutido.
-// Links do YouTube no meio do texto continuam sendo links normais.
 function standaloneYouTube(node: unknown): { id: string; url: string } | null {
   const children = ((node as { children?: HastChild[] } | undefined)?.children ?? []).filter(
     (child) => !(child.type === "text" && !child.value?.trim()),
@@ -60,22 +58,11 @@ const components: Components = {
   },
 };
 
-/**
- * Renderiza o Markdown de uma aula.
- * - GFM (tabelas, checklists, ~~riscado~~, autolinks)
- * - Realce de sintaxe nos blocos de código
- * - Links do YouTube sozinhos numa linha viram vídeo
- * Segurança: HTML cru no Markdown NÃO vira HTML (sem rehype-raw) e a árvore
- * final passa pelo rehype-sanitize (esquema do GitHub): sem scripts, eventos
- * on*, javascript: em links etc.
- */
 export function MarkdownRenderer({ markdown }: { markdown: string }) {
   return (
     <article className="prose">
       <ReactMarkdown
         remarkPlugins={[remarkGfm]}
-        // Ordem importa: primeiro sanitiza (remove o que for perigoso),
-        // depois o highlight adiciona as classes de cor (seguras).
         rehypePlugins={[rehypeSanitize, [rehypeHighlight, { detect: true }]]}
         components={components}
       >

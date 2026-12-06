@@ -1,13 +1,6 @@
 import { useCallback, useEffect, useReducer, useRef } from "react";
 import { fetchQuery, getEntry, needsFetch, setQueryData } from "../lib/queryCache";
 
-/**
- * Dados de uma tela com cache (ver lib/queryCache).
- * - Trocar de `key` mostra na hora o que já estiver em cache para a nova chave
- *   (ou `data: null` + `loading`), nunca os dados da chave anterior.
- * - `key: null` desliga a consulta.
- * - `onFetched` roda após cada busca bem-sucedida (ex.: invalidar outra área).
- */
 export function useQuery<T>(
   key: string | null,
   loader: () => Promise<T>,
@@ -38,7 +31,7 @@ export function useQuery<T>(
     entry.listeners.add(rerender);
     entry.loader = () => loaderRef.current();
     if (needsFetch(entry)) void load(false);
-    else rerender(); // a entrada pode ter mudado entre a renderização e o efeito
+    else rerender();
     return () => {
       entry.listeners.delete(rerender);
     };

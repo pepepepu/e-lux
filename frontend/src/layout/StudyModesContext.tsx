@@ -4,7 +4,6 @@ import { readStorage, writeStorage } from "../lib/storage";
 type Panels = { sidebarOpen: boolean; listOpen: boolean };
 
 type StudyModesValue = Panels & {
-  /** Modo Foco: esconde sidebar, lista e elementos secundários. */
   focus: boolean;
   pomodoroOpen: boolean;
   toggleSidebar: () => void;
@@ -28,7 +27,6 @@ export function StudyModesProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => writeStorage(PANELS_KEY, panels), [panels]);
 
-  // Mexer num painel durante o Modo Foco sai do foco e mostra o painel.
   const toggleSidebar = useCallback(() => {
     if (focus) {
       setFocus(false);
@@ -52,7 +50,6 @@ export function StudyModesProvider({ children }: { children: ReactNode }) {
   const togglePomodoro = useCallback(() => setPomodoroOpen((o) => !o), []);
   const closePomodoro = useCallback(() => setPomodoroOpen(false), []);
 
-  // Esc sai do Modo Foco
   useEffect(() => {
     if (!focus) return;
     const onKey = (event: KeyboardEvent) => {

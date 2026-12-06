@@ -14,7 +14,6 @@ import { LoadingState } from "../../components/StateViews";
 
 const SUGGESTIONS = ["UIUX", "Front-end", "API", "Banco de dados", "Git"];
 
-/** Busca global: Formações, Módulos e Cursos de uma vez, agrupados por nível. */
 export function SearchPage() {
   const [params, setParams] = useSearchParams();
   const query = params.get("q") ?? "";

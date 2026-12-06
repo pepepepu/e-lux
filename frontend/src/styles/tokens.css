@@ -1,37 +1,26 @@
-/* =====================================================================
-   e-lux · Design tokens
-   Identidade: "lux" = luz. Âmbar/dourado suave como destaque, sobre
-   off-whites quentes (claro) e grafites profundos (escuro).
-   REGRA: nenhum #000/#FFF (nem "black"/"white") em lugar nenhum.
-   ===================================================================== */
-
 :root {
   color-scheme: light;
 
-  /* Tipografia */
   --font-heading: "Instrument Sans", ui-sans-serif, system-ui, sans-serif;
   --font-body: "Atkinson Hyperlegible Next", "Atkinson Hyperlegible", ui-sans-serif, system-ui, sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, monospace;
 
-  /* Geometria */
   --radius-sm: 14px;
   --radius-md: 20px;
   --radius-lg: 24px;
   --radius-xl: 28px;
-  --radius-2xl: 16px; /* quadrado arredondado dos módulos */
+  --radius-2xl: 16px;
   --radius-full: 9999px;
 
-  /* Layout */
   --sidebar-w: 248px;
   --list-w: 384px;
 
-  /* Neutros (claro): off-white quente + grafite */
-  --ink: #1a1d21; /* "preto" da marca */
-  --paper: #fafaf8; /* "branco" da marca */
+  --ink: #1a1d21;
+  --paper: #fafaf8;
   --bg: #f6f6f3;
   --panel: #efefe9;
   --surface: #fafaf8;
-  --surface-sunken: #ebebe4; /* fundo de inputs */
+  --surface-sunken: #ebebe4;
   --text: #1a1d21;
   --text-muted: #525866;
   --text-subtle: #6e7480;
@@ -41,28 +30,24 @@
   --shadow-sm: 0 1px 2px rgba(26, 29, 33, 0.05);
   --shadow-md: 0 14px 30px -18px rgba(26, 29, 33, 0.28);
 
-  /* Glassmorfismo */
   --glass-bg: rgba(250, 250, 248, 0.72);
   --glass-border: rgba(26, 29, 33, 0.08);
   --glass-shadow: 0 12px 32px -16px rgba(26, 29, 33, 0.3);
 
-  /* Marca: âmbar/dourado suave */
-  --brand: #d9a441; /* fundo de botão principal / destaques */
+  --brand: #d9a441;
   --brand-hover: #cf9733;
-  --brand-ink: #1a1d21; /* texto sobre o dourado (contraste ~8:1) */
-  --accent: #8a5a12; /* texto/ícones de destaque sobre fundo claro (AA) */
+  --brand-ink: #1a1d21;
+  --accent: #8a5a12;
   --accent-soft: rgba(217, 164, 65, 0.14);
   --accent-border: rgba(176, 122, 30, 0.38);
   --focus-ring: 0 0 0 3px rgba(217, 164, 65, 0.45);
 
-  /* Neutro "primário" (ações secundárias fortes) */
   --primary: #1a1d21;
   --primary-text: #fafaf8;
 
-  /* Estados de progresso */
-  --success: #04694e; /* texto "Concluído" */
-  --success-solid: #0e9f6e; /* esmeralda sólido */
-  --success-ink: #f2fbf7; /* texto sobre o esmeralda */
+  --success: #04694e;
+  --success-solid: #0e9f6e;
+  --success-ink: #f2fbf7;
   --success-soft: rgba(14, 159, 110, 0.12);
   --locked: #9aa0aa;
   --locked-soft: #ebebe4;

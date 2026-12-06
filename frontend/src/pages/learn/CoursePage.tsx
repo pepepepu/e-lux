@@ -18,22 +18,16 @@ import { invalidateQueries } from "../../lib/queryCache";
 import { isNotFoundError } from "../../api/client";
 import { NotFoundPage } from "../NotFoundPage";
 
-/**
- * /learn/courses/:courseId            → abre a próxima aula pendente
- * /learn/courses/:courseId/:lessonId → leitura da aula
- */
 export function CoursePage() {
   const { courseId = "", lessonId } = useParams();
   const [params] = useSearchParams();
   const fromModule = params.get("from");
   const course = useQuery(`learn:course:${courseId}`, () => learnApi.course(courseId));
   const data = course.data;
-  // Aula da URL que não é deste curso (ou não existe mais)
   const lessonMissing = Boolean(data && data.isAccessible && lessonId && !data.lessons.some((l) => l.id === lessonId));
 
   if (isNotFoundError(course.error)) return <NotFoundPage what={{ singular: "curso", article: "o" }} />;
 
-  // Sem aula na URL: vai direto para o próximo pendente (ou o primeiro)
   if (data && data.isAccessible && !lessonId) {
     const target = data.nextLessonId ?? data.lessons[0]?.id;
     if (target) {
@@ -149,7 +143,6 @@ function LessonColumn({
   );
 }
 
-/** Apresentação do curso para quem ainda não se matriculou. */
 function CourseLanding({ course, onEnrollmentChange }: { course: LearnCourse; onEnrollmentChange: () => void }) {
   return (
     <div className="page">
@@ -243,7 +236,6 @@ function LessonReader({
   const navigate = useNavigate();
   const { showList } = useShell();
   const lesson = useQuery(`learn:lesson:${lessonId}`, () => learnApi.lesson(lessonId), {
-    // Abrir a aula registra a visita: o "continue de onde parou" muda
     onFetched: () => invalidateQueries("learn:dashboard"),
   });
   const [data, setData] = useState<LearnLesson | null>(null);
@@ -268,7 +260,7 @@ function LessonReader({
       const result = data.isCompleted ? await learnApi.uncomplete(data.id) : await learnApi.complete(data.id);
       const next = { ...data, isCompleted: result.isCompleted };
       setData(next);
-      lesson.setData(next); // mantém o cache da aula em dia
+      lesson.setData(next);
       onProgress();
       if (!result.isCompleted) {
         toast.info("Aula marcada como não concluída");

@@ -1,4 +1,3 @@
-// Erros de domínio: os services lançam, o error handler traduz para HTTP.
 export class AppError extends Error {
   constructor(
     message: string,
@@ -10,7 +9,6 @@ export class AppError extends Error {
   }
 }
 
-// Recursos femininos recebem "não encontrada" (Aula, Formação, Categoria).
 const FEMININE = new Set(["Aula", "Formação", "Categoria"]);
 
 export class NotFoundError extends AppError {

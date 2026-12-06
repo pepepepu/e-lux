@@ -5,25 +5,15 @@ import { dur, gsap, useGSAP } from "../lib/motion";
 import { LevelShape } from "./LevelShape";
 
 type Props = {
-  /** Texto grande no topo: "404", "403"… (opcional) */
   code?: string;
   title: string;
   description: ReactNode;
   icon: Icon;
-  /** Botões. Sem isso: "Voltar" + "Ir para o início". */
   actions?: ReactNode;
-  /** Detalhe técnico recolhido (só aparece se informado). */
   details?: string;
-  /** Dentro do painel de conteúdo (sem logo, ocupa só o painel) em vez de tela cheia. */
   inline?: boolean;
 };
 
-/**
- * Tela de fallback em tela cheia (página não encontrada, erro inesperado,
- * acesso negado). Usa a linguagem geométrica do app — curso ○, módulo ▢,
- * formação ⬡ — flutuando devagar, sem depender do layout com sidebar
- * (funciona mesmo quando o resto do app quebrou).
- */
 export function FallbackScreen({ code, title, description, icon, actions, details, inline }: Props) {
   const rootRef = useRef<HTMLDivElement>(null);
 
@@ -104,7 +94,6 @@ export function FallbackScreen({ code, title, description, icon, actions, detail
   );
 }
 
-/** Botão "Recarregar" para as telas de erro. */
 export function ReloadButton({ label = "Recarregar a página" }: { label?: string }) {
   return (
     <button type="button" className="btn btn--primary" onClick={() => window.location.reload()}>

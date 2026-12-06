@@ -33,7 +33,6 @@ const relative = (iso: string) => {
   return d === 1 ? "ontem" : `há ${d} dias`;
 };
 
-/** Dashboard do aluno: matrículas, retomar, em andamento, concluídos e histórico. */
 export function HomePage() {
   const { user } = useAuth();
   const dash = useQuery("learn:dashboard", () => learnApi.dashboard());

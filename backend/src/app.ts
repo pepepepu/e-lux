@@ -24,7 +24,6 @@ export async function buildApp() {
   await registerAuth(app);
   registerErrorHandler(app);
 
-  // ---- Rotas ----------------------------------------------------
   await app.register(healthRoutes);
   await app.register(authRoutes, { prefix: "/auth" });
   await app.register(usersRoutes, { prefix: "/users" });

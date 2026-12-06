@@ -1,6 +1,5 @@
 import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
 
-/** O que pode ser exportado na tela atual (ex.: a aula aberta). */
 export type Exportable = { title: string; markdown: string };
 
 type ExportContextValue = {
@@ -22,7 +21,6 @@ export function useExportContext() {
   return context;
 }
 
-/** A página registra o conteúdo exportável enquanto estiver montada. */
 export function useExportable(title: string | undefined, markdown: string | undefined) {
   const { setExportable } = useExportContext();
 
@@ -36,7 +34,6 @@ export function useExportable(title: string | undefined, markdown: string | unde
   }, [title, markdown, setExportable]);
 }
 
-/** Baixa o conteúdo como arquivo .md limpo. */
 export function downloadMarkdown({ title, markdown }: Exportable) {
   const body = /^#\s/m.test(markdown.trimStart().split("\n")[0] ?? "")
     ? markdown

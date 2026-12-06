@@ -3,7 +3,6 @@ import { dur, gsap, useGSAP } from "../lib/motion";
 
 const clamp01 = (value: number) => Math.min(1, Math.max(0, Number.isFinite(value) ? value : 0));
 
-/** Barra fina de progresso; anima ao mudar o valor. `value` vai de 0 a 1. */
 export function ProgressBar({ value, label = "Progresso" }: { value: number; label?: string }) {
   const fillRef = useRef<HTMLDivElement>(null);
   const v = clamp01(value);
@@ -32,7 +31,6 @@ export function ProgressBar({ value, label = "Progresso" }: { value: number; lab
 
 type RingProps = { value: number; size?: number; stroke?: number; label?: string };
 
-/** Indicador circular em SVG; anima o traço ao mudar o valor. */
 export function ProgressRing({ value, size = 88, stroke = 8, label = "Progresso" }: RingProps) {
   const circleRef = useRef<SVGCircleElement>(null);
   const v = clamp01(value);

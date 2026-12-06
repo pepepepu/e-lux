@@ -1,11 +1,3 @@
-// =====================================================================
-// e-lux — schema.prisma (Prisma ORM 7 + Neon Postgres)
-// ---------------------------------------------------------------------
-// Prisma 7: a URL de conexão NÃO fica aqui. Ela vai em prisma.config.ts
-// (conexão direta/unpooled, usada pelo CLI e pelas migrations) e, em
-// runtime, o PrismaClient usa @prisma/adapter-neon com a URL pooled.
-// =====================================================================
-
 generator client {
   provider = "prisma-client"
   output   = "../src/generated/prisma"
@@ -15,24 +7,16 @@ datasource db {
   provider = "postgresql"
 }
 
-// ---------------------------------------------------------------------
-// Enums
-// ---------------------------------------------------------------------
-
 enum Role {
   STUDENT
   TEACHER
 }
 
-// ---------------------------------------------------------------------
-// Usuários e autenticação
-// ---------------------------------------------------------------------
-
 model User {
   id           String   @id @default(uuid()) @db.Uuid
   name         String
-  email        String   @unique // sempre salvo em lowercase (normalizado no service)
-  passwordHash String   @map("password_hash") // argon2id
+  email        String   @unique
+  passwordHash String   @map("password_hash")
   role         Role     @default(STUDENT)
   createdAt    DateTime @default(now()) @map("created_at")
   updatedAt    DateTime @updatedAt @map("updated_at")
@@ -47,15 +31,10 @@ model User {
   @@map("users")
 }
 
-// ---------------------------------------------------------------------
-// Categorias (máx. 3 por Formação/Módulo/Curso — validado no back-end)
-// ---------------------------------------------------------------------
-
 model Category {
   id        String   @id @default(uuid()) @db.Uuid
   name      String   @unique
   slug      String   @unique
-  /// Nome de um ícone Phosphor (ex.: "Browser"). Vazio = ícone padrão pelo slug.
   icon      String?
   color     String?
   createdAt DateTime @default(now()) @map("created_at")
@@ -67,18 +46,12 @@ model Category {
   @@map("categories")
 }
 
-// ---------------------------------------------------------------------
-// Hierarquia de conteúdo
-// Formação --(N:N ordenado)--> Módulo --(N:N ordenado)--> Curso --(1:N ordenado)--> Aula
-// ---------------------------------------------------------------------
-
 model Formation {
   id          String   @id @default(uuid()) @db.Uuid
   title       String
   slug        String   @unique
   description String?
   isPublished Boolean  @default(false) @map("is_published")
-  // Arquivado: some para os alunos, mas continua no banco (reversível)
   isArchived  Boolean  @default(false) @map("is_archived")
   createdAt   DateTime @default(now()) @map("created_at")
   updatedAt   DateTime @updatedAt @map("updated_at")
@@ -97,7 +70,6 @@ model Module {
   slug        String   @unique
   description String?
   isPublished Boolean  @default(false) @map("is_published")
-  // Arquivado: some para os alunos, mas continua no banco (reversível)
   isArchived  Boolean  @default(false) @map("is_archived")
   createdAt   DateTime @default(now()) @map("created_at")
   updatedAt   DateTime @updatedAt @map("updated_at")
@@ -117,7 +89,6 @@ model Course {
   slug        String   @unique
   description String?
   isPublished Boolean  @default(false) @map("is_published")
-  // Arquivado: some para os alunos, mas continua no banco (reversível)
   isArchived  Boolean  @default(false) @map("is_archived")
   createdAt   DateTime @default(now()) @map("created_at")
   updatedAt   DateTime @updatedAt @map("updated_at")
@@ -136,7 +107,7 @@ model Lesson {
   courseId   String   @map("course_id") @db.Uuid
   title      String
   slug       String
-  contentMd  String   @map("content_md") @db.Text // Markdown bruto (texto puro)
+  contentMd  String   @map("content_md") @db.Text
   orderIndex Int      @map("order_index")
   isArchived Boolean  @default(false) @map("is_archived")
   createdAt  DateTime @default(now()) @map("created_at")
@@ -152,10 +123,6 @@ model Lesson {
   @@map("lessons")
 }
 
-// ---------------------------------------------------------------------
-// Tabelas pivô ordenadas (cada vínculo tem seu próprio order_index)
-// ---------------------------------------------------------------------
-
 model FormationModule {
   formationId String @map("formation_id") @db.Uuid
   moduleId    String @map("module_id") @db.Uuid
@@ -164,8 +131,8 @@ model FormationModule {
   formation Formation @relation(fields: [formationId], references: [id], onDelete: Cascade)
   module    Module    @relation(fields: [moduleId], references: [id], onDelete: Cascade)
 
-  @@id([formationId, moduleId]) // um módulo aparece no máx. 1x por formação
-  @@unique([formationId, orderIndex]) // sem posições duplicadas
+  @@id([formationId, moduleId])
+  @@unique([formationId, orderIndex])
   @@index([moduleId])
   @@map("formation_modules")
 }
@@ -178,20 +145,15 @@ model ModuleCourse {
   module Module @relation(fields: [moduleId], references: [id], onDelete: Cascade)
   course Course @relation(fields: [courseId], references: [id], onDelete: Cascade)
 
-  @@id([moduleId, courseId]) // um curso aparece no máx. 1x por módulo
+  @@id([moduleId, courseId])
   @@unique([moduleId, orderIndex])
-  @@index([courseId]) // "em quais módulos este curso está?"
+  @@index([courseId])
   @@map("module_courses")
 }
-
-// ---------------------------------------------------------------------
-// Pivôs de categoria
-// ---------------------------------------------------------------------
 
 model FormationCategory {
   formationId String @map("formation_id") @db.Uuid
   categoryId  String @map("category_id") @db.Uuid
-  /// Ordem em que o professor escolheu (a 1ª define o ícone principal)
   orderIndex  Int    @default(0) @map("order_index")
 
   formation Formation @relation(fields: [formationId], references: [id], onDelete: Cascade)
@@ -205,7 +167,6 @@ model FormationCategory {
 model ModuleCategory {
   moduleId   String @map("module_id") @db.Uuid
   categoryId String @map("category_id") @db.Uuid
-  /// Ordem em que o professor escolheu (a 1ª define o ícone principal)
   orderIndex Int    @default(0) @map("order_index")
 
   module   Module   @relation(fields: [moduleId], references: [id], onDelete: Cascade)
@@ -219,7 +180,6 @@ model ModuleCategory {
 model CourseCategory {
   courseId   String @map("course_id") @db.Uuid
   categoryId String @map("category_id") @db.Uuid
-  /// Ordem em que o professor escolheu (a 1ª define o ícone principal)
   orderIndex Int    @default(0) @map("order_index")
 
   course   Course   @relation(fields: [courseId], references: [id], onDelete: Cascade)
@@ -230,12 +190,6 @@ model CourseCategory {
   @@map("course_categories")
 }
 
-// ---------------------------------------------------------------------
-// Progresso
-// ---------------------------------------------------------------------
-
-// Fonte única da verdade: conclusão é por (usuário, aula).
-// Conclusão de curso/módulo/formação é DERIVADA, nunca armazenada.
 model LessonProgress {
   userId      String   @map("user_id") @db.Uuid
   lessonId   String   @map("lesson_id") @db.Uuid
@@ -244,13 +198,11 @@ model LessonProgress {
   user    User    @relation(fields: [userId], references: [id], onDelete: Cascade)
   lesson Lesson @relation(fields: [lessonId], references: [id], onDelete: Cascade)
 
-  @@id([userId, lessonId]) // idempotente: concluir 2x não duplica
-  @@index([userId, completedAt]) // histórico ordenado por data
+  @@id([userId, lessonId])
+  @@index([userId, completedAt])
   @@map("lesson_progress")
 }
 
-// Histórico de estudo ("o que já foi estudado" / "continuar de onde parou").
-// Separado de LessonProgress: abrir uma aula ≠ concluí-la.
 model LessonView {
   userId       String   @map("user_id") @db.Uuid
   lessonId    String   @map("lesson_id") @db.Uuid
@@ -264,14 +216,6 @@ model LessonView {
   @@index([userId, lastViewedAt])
   @@map("lesson_views")
 }
-
-// ---------------------------------------------------------------------
-// Matrículas — o aluno escolhe o que estudar ("Matricule-se").
-// A matrícula vale para baixo na hierarquia:
-//   Formação → seus módulos → seus cursos;  Módulo → seus cursos.
-// Só quem está matriculado (direta ou indiretamente) estuda e salva progresso.
-// Cancelar a matrícula NÃO apaga o progresso (fica em lesson_progress).
-// ---------------------------------------------------------------------
 
 model CourseEnrollment {
   userId    String   @map("user_id") @db.Uuid

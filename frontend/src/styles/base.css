@@ -1,7 +1,3 @@
-/* =====================================================================
-   Base: reset, tipografia, scroll discreto e controles genéricos
-   ===================================================================== */
-
 *,
 *::before,
 *::after {
@@ -13,7 +9,7 @@ body,
 #root {
   height: 100dvh;
   margin: 0;
-  overflow: hidden; /* a página nunca rola: cada painel tem seu próprio scroll */
+  overflow: hidden;
 }
 
 body {
@@ -72,7 +68,6 @@ svg {
   background: var(--accent-soft);
 }
 
-/* ---- Scroll interno suave e discreto --------------------------------- */
 .scroll-area {
   overflow-y: auto;
   overscroll-behavior: contain;
@@ -90,7 +85,6 @@ svg {
   background-clip: padding-box;
 }
 
-/* ---- Glassmorfismo ---------------------------------------------------- */
 .glass {
   background: var(--glass-bg);
   -webkit-backdrop-filter: blur(12px) saturate(140%);
@@ -99,7 +93,6 @@ svg {
   box-shadow: var(--glass-shadow);
 }
 
-/* ---- Botões ------------------------------------------------------------ */
 .btn {
   display: inline-flex;
   align-items: center;
@@ -126,8 +119,6 @@ svg {
   opacity: 0.5;
   cursor: not-allowed;
 }
-/* Ação principal: cor da marca (dourado) com texto SEMPRE escuro,
-   inclusive quando o botão é um <a> dentro de áreas que colorem links */
 .btn.btn--primary,
 a.btn.btn--primary,
 a.btn.btn--primary:visited {
@@ -140,7 +131,6 @@ a.btn.btn--primary:visited {
   color: var(--brand-ink);
   border-color: transparent;
 }
-/* Ação forte neutra (grafite) */
 .btn--ink {
   background: var(--primary);
   color: var(--primary-text);
@@ -166,7 +156,6 @@ a.btn.btn--primary:visited {
   width: 100%;
 }
 
-/* ---- IconButton (redondo, opcionalmente com vidro) ---------------------- */
 .icon-btn {
   width: 40px;
   height: 40px;
@@ -204,7 +193,6 @@ a.btn.btn--primary:visited {
   height: 34px;
 }
 
-/* ---- Campos ------------------------------------------------------------ */
 .field {
   display: grid;
   gap: 6px;
@@ -215,7 +203,6 @@ a.btn.btn--primary:visited {
   font-size: 0.875rem;
   color: var(--text-muted);
 }
-/* Inputs limpos: fundo suave, sem borda pesada, bem arredondados */
 .input {
   width: 100%;
   min-width: 0;
@@ -242,7 +229,6 @@ a.btn.btn--primary:visited {
   border-color: var(--danger);
 }
 
-/* Campo com botão dentro (ex.: mostrar senha) */
 .input-wrap {
   position: relative;
 }
@@ -256,7 +242,6 @@ a.btn.btn--primary:visited {
   translate: 0 -50%;
 }
 
-/* ---- Cartões e utilitários -------------------------------------------- */
 .card {
   background: var(--surface);
   border: 1px solid var(--border);

@@ -6,7 +6,6 @@ export const ROLE_LABEL: Record<Role, string> = {
   STUDENT: "Aluno",
 };
 
-/** Ícone distinto por papel: lousa para Professor, estudante para Aluno. */
 export function RoleIcon({ role, size = 20 }: { role: Role; size?: number }) {
   const Icon = role === "TEACHER" ? ChalkboardTeacher : Student;
   return (

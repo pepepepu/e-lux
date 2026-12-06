@@ -3,10 +3,8 @@ import type { CSSProperties } from "react";
 import type { AdminCategory, ContainerKind } from "../../api/admin";
 import { categoryStyle } from "../categories";
 
-/** Limite de categorias por tipo (o back-end valida os mesmos números). */
 export const MAX_CATEGORIES: Record<ContainerKind, number> = { formations: 3, modules: 5, courses: 3 };
 
-/** Seleção de categorias até o limite do tipo. */
 export function CategoryPicker({
   categories,
   value,

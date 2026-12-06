@@ -4,7 +4,6 @@ import type { Role } from "../generated/prisma/client";
 import { env } from "../env";
 import { ForbiddenError, UnauthorizedError } from "../lib/errors";
 
-// Conteúdo do token. `sub` = id do usuário.
 export type JwtPayload = { sub: string; role: Role };
 
 declare module "@fastify/jwt" {
@@ -16,9 +15,7 @@ declare module "@fastify/jwt" {
 
 declare module "fastify" {
   interface FastifyInstance {
-    /** preHandler: exige um JWT válido no header Authorization: Bearer <token> */
     authenticate: (request: FastifyRequest, reply: FastifyReply) => Promise<void>;
-    /** preHandler: exige JWT válido E um dos papéis informados */
     requireRole: (
       ...roles: Role[]
     ) => (request: FastifyRequest, reply: FastifyReply) => Promise<void>;

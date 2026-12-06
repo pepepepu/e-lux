@@ -13,7 +13,6 @@ import { LoadingState } from "../../components/StateViews";
 import { isNotFoundError } from "../../api/client";
 import { NotFoundPage } from "../NotFoundPage";
 
-/** /learn/formations/:id — módulos da formação, na ordem, com progresso. */
 export function FormationPage() {
   const { id = "" } = useParams();
   const formation = useQuery(`learn:formation:${id}`, () => learnApi.formation(id));

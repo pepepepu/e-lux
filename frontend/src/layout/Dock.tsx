@@ -7,7 +7,6 @@ import { useToast } from "../toast/ToastContext";
 import { downloadMarkdown, useExportContext } from "./ExportContext";
 import { useStudyModes } from "./StudyModesContext";
 
-// Dock flutuante com os modos de estudo: Foco, Pomodoro, Exportar, Imprimir e Tema.
 export function Dock() {
   const { focus, toggleFocus, pomodoroOpen, togglePomodoro } = useStudyModes();
   const { theme, toggleTheme } = useTheme();
@@ -17,7 +16,6 @@ export function Dock() {
   const exportRef = useRef<HTMLDivElement>(null);
   const menuRef = useRef<HTMLDivElement>(null);
 
-  // Fecha o menu de exportação ao clicar fora ou apertar Esc
   useEffect(() => {
     if (!menuOpen) return;
     const onPointer = (event: PointerEvent) => {
@@ -43,7 +41,6 @@ export function Dock() {
     { dependencies: [menuOpen] },
   );
 
-  // "Salvar como PDF" usa a folha de impressão: o navegador oferece salvar em PDF.
   const print = () => {
     setMenuOpen(false);
     window.print();

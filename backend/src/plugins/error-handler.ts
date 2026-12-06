@@ -22,7 +22,6 @@ export function registerErrorHandler(app: FastifyInstance) {
       });
     }
 
-    // Erros do próprio Fastify (ex.: 404 de rota, JSON malformado, JWT inválido)
     const statusCode =
       typeof (error as { statusCode?: unknown }).statusCode === "number"
         ? (error as { statusCode: number }).statusCode

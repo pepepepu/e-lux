@@ -6,7 +6,6 @@ import { focusSelected, handleOptionKeys, usePopover } from "./usePopover";
 export type DropdownOption<T extends string> = {
   value: T;
   label: string;
-  /** Linha secundária (ex.: "Rascunho · 4 aulas") */
   description?: string;
   icon?: ReactNode;
   disabled?: boolean;
@@ -16,15 +15,11 @@ type Props<T extends string> = {
   value: T | null;
   options: DropdownOption<T>[];
   onChange: (value: T) => void;
-  /** Rótulo acessível (o dropdown não tem <label> visível) */
   label: string;
   placeholder?: string;
   disabled?: boolean;
-  /** Campo de busca no topo (padrão: automático quando há mais de 7 opções) */
   searchable?: boolean;
-  /** Texto quando não há opções */
   emptyText?: string;
-  /** "md" (altura de input) ou "sm" (compacto, para linhas de lista) */
   size?: "md" | "sm";
   title?: string;
   className?: string;
@@ -33,11 +28,6 @@ type Props<T extends string> = {
 const MENU_WIDTH = 340;
 const MENU_HEIGHT = 340;
 
-/**
- * Dropdown customizado (substitui o <select> nativo): botão com o valor atual
- * e um menu flutuante com busca opcional. Teclado: ↓ abre, setas navegam,
- * Enter escolhe, Esc fecha, digitar na busca filtra.
- */
 export function Dropdown<T extends string>({
   value,
   options,

@@ -3,10 +3,6 @@ import { dur, gsap } from "../lib/motion";
 
 export type SegmentOption<T extends string> = { value: T; label: string; count?: number };
 
-/**
- * Seletor segmentado com colunas de largura igual e um indicador que
- * desliza (GSAP) até a opção ativa. Mostra contador opcional por opção.
- */
 export function SegmentedTabs<T extends string>({
   options,
   value,
@@ -38,15 +34,11 @@ export function SegmentedTabs<T extends string>({
     }
   };
 
-  // Desliza o indicador até a opção ativa (sem animar na primeira pintura)
   useLayoutEffect(() => {
     place(!firstRun.current);
     firstRun.current = false;
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [value, options.length]);
 
-  // Acompanha redimensionamentos. O ResizeObserver dispara uma vez assim que
-  // começa a observar; ignorar essa chamada evita cortar a animação em curso.
   useLayoutEffect(() => {
     const root = rootRef.current;
     if (!root) return;
@@ -60,7 +52,6 @@ export function SegmentedTabs<T extends string>({
     });
     observer.observe(root);
     return () => observer.disconnect();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   return (

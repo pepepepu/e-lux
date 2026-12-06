@@ -19,7 +19,6 @@ const COPY: Record<Mode, { title: string; submit: string; busy: string }> = {
   register: { title: "Bem-vindo, crie sua conta", submit: "Criar conta", busy: "Criando..." },
 };
 
-/** Login e cadastro na mesma tela editorial; a troca é inline. */
 export function AuthScreen({ mode }: { mode: Mode }) {
   const { user, login, register } = useAuth();
   const { theme, toggleTheme } = useTheme();

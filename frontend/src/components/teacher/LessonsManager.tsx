@@ -11,13 +11,6 @@ import { StatusPill } from "./StatusPill";
 const titleFromFilename = (name: string) =>
   cleanText(name.replace(/\.(md|markdown|mdx?|txt)$/i, "").replace(/^\d+[\s._-]*/, "").replace(/[-_]+/g, " "));
 
-/**
- * Aulas de um curso. Controlado pelo editor:
- * - visualização: lista (cada aula abre no editor de aula)
- * - edição: reordenar, criar aula nova e importar vários .md
- * Na importação em lote, os arquivos entram em ordem alfabética do nome
- * (dica: "01-introducao.md", "02-variaveis.md"...).
- */
 const formatDate = (iso: string) =>
   new Date(iso).toLocaleDateString("pt-BR", { day: "2-digit", month: "short", year: "numeric" });
 
@@ -33,9 +26,7 @@ export function LessonsManager({
   order: ChildRef[];
   onOrderChange: (order: ChildRef[]) => void;
   editable: boolean;
-  /** Chamado com o curso atualizado depois de importar arquivos */
   onImported: (detail: AdminContainerDetail) => void;
-  /** Pergunta antes de sair da tela se houver alterações não salvas */
   confirmLeave: () => boolean;
 }) {
   const toast = useToast();

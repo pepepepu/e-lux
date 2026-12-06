@@ -15,13 +15,13 @@ import { readStorage, writeStorage } from "../lib/storage";
 import { useToast } from "../toast/ToastContext";
 
 type Phase = "focus" | "break";
-type Settings = Record<Phase, number>; // minutos
+type Settings = Record<Phase, number>;
 type Position = { x: number; y: number };
 
 const SETTINGS_KEY = "elux:pomodoro";
 const POSITION_KEY = "elux:pomodoro-pos";
 const DEFAULTS: Settings = { focus: 25, break: 5 };
-const MARGIN = 8; // distância mínima da borda da tela
+const MARGIN = 8;
 
 const PHASE_LABEL: Record<Phase, string> = { focus: "Foco", break: "Pausa" };
 const DONE_MESSAGE: Record<Phase, string> = {
@@ -36,7 +36,6 @@ const format = (totalSeconds: number) => {
   return `${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
 };
 
-/** Mantém o widget inteiro dentro da tela. */
 function clampToViewport(pos: Position, el: HTMLElement | null): Position {
   const width = el?.offsetWidth ?? 260;
   const height = el?.offsetHeight ?? 160;
@@ -46,13 +45,6 @@ function clampToViewport(pos: Position, el: HTMLElement | null): Position {
   };
 }
 
-/**
- * Pomodoro: timer configurável (padrão 25/5), play/pause/reset e um aviso
- * visual suave ao fim do ciclo (sem som).
- * - Arrastável para qualquer lugar da tela (posição fica salva).
- * - Ao iniciar, vira uma pílula compacta para não cobrir o conteúdo;
- *   o botão de expandir volta ao modo completo.
- */
 export function Pomodoro({ onClose }: { onClose: () => void }) {
   const toast = useToast();
   const [settings, setSettings] = useState<Settings>(() => readStorage(SETTINGS_KEY, DEFAULTS));
@@ -74,7 +66,6 @@ export function Pomodoro({ onClose }: { onClose: () => void }) {
 
   useEffect(() => writeStorage(SETTINGS_KEY, settings), [settings]);
 
-  // Relógio baseado em horário de término (não acumula atraso do setInterval)
   useEffect(() => {
     if (!running) return;
     endAt.current = Date.now() + remainingRef.current * 1000;
@@ -86,7 +77,7 @@ export function Pomodoro({ onClose }: { onClose: () => void }) {
         window.clearInterval(id);
         setRunning(false);
         setFinished(phase);
-        setCompact(false); // terminou: abre para mostrar o aviso
+        setCompact(false);
         toast.info(DONE_MESSAGE[phase], { duration: 8000 });
         const next: Phase = phase === "focus" ? "break" : "focus";
         setPhase(next);
@@ -97,7 +88,6 @@ export function Pomodoro({ onClose }: { onClose: () => void }) {
     return () => window.clearInterval(id);
   }, [running, phase, settings, toast]);
 
-  // Mudou de tamanho (compactou/expandiu) ou a janela mudou: continua dentro da tela
   const keepInside = useCallback(() => {
     setPosition((pos) => (pos ? clampToViewport(pos, rootRef.current) : pos));
   }, []);
@@ -109,9 +99,6 @@ export function Pomodoro({ onClose }: { onClose: () => void }) {
     return () => window.removeEventListener("resize", keepInside);
   }, [keepInside]);
 
-  // Transições de tamanho (compactar ⇄ expandir, abrir/fechar configurações,
-  // aviso de fim): anima do tamanho e do arredondamento anteriores até os novos
-  // (técnica FLIP) e faz o conteúdo novo surgir com um fade curto.
   const frame = useRef<{ w: number; h: number; radius: string } | null>(null);
   const view = `${compact ? "compact" : "full"}-${showSettings && !running ? "settings" : ""}-${finished ?? ""}`;
   const lastView = useRef(view);
@@ -122,7 +109,7 @@ export function Pomodoro({ onClose }: { onClose: () => void }) {
     const changed = lastView.current !== view;
     const wasCompact = lastView.current.startsWith("compact");
     lastView.current = view;
-    if (!changed && prev) return; // só re-renderizou (ex.: o relógio andou)
+    if (!changed && prev) return;
 
     gsap.killTweensOf(el, "width,height,borderRadius");
     gsap.set(el, { clearProps: "width,height,borderRadius,overflow" });
@@ -144,8 +131,6 @@ export function Pomodoro({ onClose }: { onClose: () => void }) {
       },
     );
 
-    // O que acabou de aparecer: o conteúdo inteiro ao trocar de modo;
-    // só as configurações quando o modo é o mesmo (o aviso tem animação própria)
     const switchedMode = wasCompact !== compact;
     const targets = switchedMode
       ? Array.from(el.children)
@@ -167,7 +152,6 @@ export function Pomodoro({ onClose }: { onClose: () => void }) {
     }
   });
 
-  // Entrada do widget
   useGSAP(
     () => {
       gsap.from(rootRef.current, { y: 16, scale: 0.96, autoAlpha: 0, duration: dur(0.35), ease: "power3.out" });
@@ -175,7 +159,6 @@ export function Pomodoro({ onClose }: { onClose: () => void }) {
     { scope: rootRef },
   );
 
-  // Aviso suave ao terminar: um "respiro" de brilho
   useGSAP(
     () => {
       if (!finished || !rootRef.current) return;
@@ -196,9 +179,7 @@ export function Pomodoro({ onClose }: { onClose: () => void }) {
     { dependencies: [finished] },
   );
 
-  // ---- Arrastar ------------------------------------------------------
   const onPointerDown = (event: PointerEvent<HTMLDivElement>) => {
-    // Botões e campos continuam clicáveis; arrasta pelo resto do widget
     if ((event.target as HTMLElement).closest("button, input, label")) return;
     const rect = rootRef.current?.getBoundingClientRect();
     if (!rect) return;
@@ -221,12 +202,11 @@ export function Pomodoro({ onClose }: { onClose: () => void }) {
     setDragging(false);
   };
 
-  // ---- Ações ---------------------------------------------------------
   const start = () => {
     setFinished(null);
     setShowSettings(false);
     setRunning(true);
-    setCompact(true); // iniciou: fica compacto para não cobrir o conteúdo
+    setCompact(true);
   };
 
   const reset = () => {

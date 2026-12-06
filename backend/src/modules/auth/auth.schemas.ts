@@ -1,8 +1,6 @@
 import { z } from "zod";
 import { emailField, plainText } from "../../lib/sanitize";
 
-// Senha NÃO é sanitizada nem "trimada": é comparada byte a byte via argon2
-// e nunca é exibida. Só limitamos o tamanho.
 const password = z.string({ error: "Senha é obrigatória" }).max(128, "Senha muito longa");
 
 export const registerSchema = z.object({

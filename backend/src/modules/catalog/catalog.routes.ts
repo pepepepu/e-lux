@@ -2,10 +2,8 @@ import type { FastifyInstance } from "fastify";
 import { prisma } from "../../lib/prisma";
 import { loadEnrollmentScope } from "../progress/enrollment";
 
-// Só o que o aluno pode ver: publicado e não arquivado.
 const visible = { isPublished: true, isArchived: false } as const;
 
-// Na ordem em que o professor escolheu (a 1ª define o ícone principal)
 const categorySelect = {
   categories: {
     select: { category: { select: { slug: true, name: true, icon: true, color: true } } },
@@ -16,10 +14,6 @@ const categorySelect = {
 type WithCategories = { categories: { category: { slug: string; name: string; icon: string | null } }[] };
 const flattenCategories = (item: WithCategories) => item.categories.map((c) => c.category);
 
-// GET /catalog  (exige login)
-// Devolve, de uma vez, tudo o que é visível: categorias, formações, módulos e cursos.
-// É a base das telas de listagem (agrupadas por categoria) e da busca global,
-// que roda no front sobre esses dados normalizados.
 export async function catalogRoutes(app: FastifyInstance) {
   app.get("/", { preHandler: app.authenticate }, async (request) => {
     const [scope, categories, formations, modules, courses] = await Promise.all([

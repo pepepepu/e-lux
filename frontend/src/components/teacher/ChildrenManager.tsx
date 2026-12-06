@@ -11,12 +11,6 @@ import { LevelShape } from "../LevelShape";
 import { STATUS_LABEL, statusOf } from "../../pages/teacher/teacherMeta";
 import { StatusPill } from "./StatusPill";
 
-/**
- * Vínculos ordenados (N:N): módulos de uma formação, cursos de um módulo.
- * A ordem define a sequência de desbloqueio para o aluno.
- * Controlado pelo editor: só permite ordenar/adicionar/remover em modo edição;
- * as mudanças são salvas junto com o resto em "Salvar alterações".
- */
 export function ChildrenManager({
   kind,
   order,
@@ -52,7 +46,6 @@ export function ChildrenManager({
     setToAdd("");
   };
 
-  // "12 aulas" (cursos de um módulo) · "4 cursos" (módulos de uma formação)
   const countLabel = (n: number | undefined) => {
     if (n === undefined) return null;
     const [one, many] = childKind === "modules" ? ["curso", "cursos"] : ["aula", "aulas"];
@@ -86,7 +79,6 @@ export function ChildrenManager({
                 </Link>
                 {countLabel(child.childCount) && <span className="order-list__meta">{countLabel(child.childCount)}</span>}
               </span>
-              {/* Publicado é o normal: só destaca rascunho/arquivado */}
               {statusOf(child) !== "published" && <StatusPill item={child} />}
               {!editable && <CaretRight size={16} className="order-list__chevron" aria-hidden="true" />}
               {editable && (

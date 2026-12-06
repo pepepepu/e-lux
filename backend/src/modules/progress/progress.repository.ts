@@ -1,11 +1,9 @@
 import { prisma } from "../../lib/prisma";
 import { courseAccess, evaluateTrack, type TrackCourseInput } from "./progress.engine";
 
-// Só o que o aluno pode ver
 export const VISIBLE = { isPublished: true, isArchived: false } as const;
 export const ACTIVE_LESSON = { isArchived: false } as const;
 
-// Na ordem em que o professor escolheu (a 1ª define o ícone principal)
 export const categoriesSelect = {
   categories: {
     select: { category: { select: { slug: true, name: true, icon: true, color: true } } },
@@ -16,7 +14,6 @@ export const categoriesSelect = {
 export const flat = (item: { categories: { category: { slug: string; name: string; icon: string | null } }[] }) =>
   item.categories.map((c) => c.category);
 
-/** Aulas que o usuário concluiu, dentre os IDs informados (1 query). */
 export async function completedSet(userId: string, lessonIds: string[]): Promise<Set<string>> {
   if (lessonIds.length === 0) return new Set();
   const rows = await prisma.lessonProgress.findMany({
@@ -26,7 +23,6 @@ export async function completedSet(userId: string, lessonIds: string[]): Promise
   return new Set(rows.map((r) => r.lessonId));
 }
 
-/** Cursos visíveis de um módulo, na ordem, com os IDs das aulas ativas. */
 export async function loadModuleTrack(moduleId: string) {
   const mod = await prisma.module.findFirst({
     where: { id: moduleId, ...VISIBLE },
@@ -60,7 +56,6 @@ export async function loadModuleTrack(moduleId: string) {
   return { module: mod, courses, track };
 }
 
-/** Avalia a trilha de um módulo para um usuário. */
 export async function evaluateModuleForUser(moduleId: string, userId: string) {
   const loaded = await loadModuleTrack(moduleId);
   if (!loaded) return null;
@@ -68,11 +63,6 @@ export async function evaluateModuleForUser(moduleId: string, userId: string) {
   return { ...loaded, results: evaluateTrack(loaded.track, done), done };
 }
 
-/**
- * Acesso a um curso: concluído OU desbloqueado em algum módulo visível
- * onde ele aparece (curso avulso é livre). Também diz o que falta em cada
- * módulo para desbloquear.
- */
 export async function getCourseAccess(courseId: string, userId: string, activeLessonIds: string[]) {
   const done = await completedSet(userId, activeLessonIds);
   const isCompleted = activeLessonIds.length > 0 && activeLessonIds.every((id) => done.has(id));
@@ -93,7 +83,6 @@ export async function getCourseAccess(courseId: string, userId: string, activeLe
       module: { id: evaluated.module.id, title: evaluated.module.title },
       isUnlocked: me.isUnlocked,
       position: me.position,
-      // Cursos anteriores ainda não concluídos (o que falta para desbloquear)
       missing: evaluated.results
         .slice(0, index)
         .filter((r) => !r.isCompleted)

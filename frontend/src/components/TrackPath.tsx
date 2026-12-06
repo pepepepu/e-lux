@@ -9,16 +9,9 @@ type Props = {
   courses: TrackCourse[];
   selectedId?: string;
   onSelect: (id: string) => void;
-  /** Troque para reanimar a entrada (ex.: id do módulo). */
   animationKey: string;
 };
 
-/**
- * Trilha conectada: nós (círculos = cursos) ligados por uma linha contínua.
- * - Trecho percorrido em esmeralda; nó concluído com ✓
- * - Etapa atual (primeiro curso disponível não concluído) em destaque
- * - Etapas bloqueadas com cadeado e borda tracejada
- */
 export function TrackPath({ courses, selectedId, onSelect, animationKey }: Props) {
   const ref = useRef<HTMLOListElement>(null);
   const currentId = courses.find((c) => c.status === "AVAILABLE")?.id;

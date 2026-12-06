@@ -13,7 +13,6 @@ import { LoadingState } from "../../components/StateViews";
 import { isNotFoundError } from "../../api/client";
 import { NotFoundPage } from "../NotFoundPage";
 
-/** /learn/modules/:id — a trilha conectada do módulo. */
 export function ModulePage() {
   const { id = "" } = useParams();
   const navigate = useNavigate();

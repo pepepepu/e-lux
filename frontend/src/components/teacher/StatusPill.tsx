@@ -7,7 +7,6 @@ const ICON = {
   archived: <Archive size={13} weight="bold" />,
 };
 
-/** Publicado (visível ao aluno) · Rascunho · Arquivado (oculto, mas no banco). */
 export function StatusPill({ item }: { item: { isPublished: boolean; isArchived: boolean } }) {
   const status = statusOf(item);
   return (

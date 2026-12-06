@@ -49,10 +49,6 @@ import {
   type Icon,
 } from "@phosphor-icons/react";
 
-/**
- * Ícones que o professor pode escolher para uma categoria.
- * A chave é o nome salvo no banco (categories.icon).
- */
 export const ICON_LIBRARY: Record<string, { icon: Icon; label: string }> = {
   Browser: { icon: Browser, label: "Navegador" },
   Code: { icon: Code, label: "Código" },

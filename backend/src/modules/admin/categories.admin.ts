@@ -4,10 +4,6 @@ import { prisma } from "../../lib/prisma";
 import { categoryCreateSchema, categoryUpdateSchema, idParams } from "./admin.schemas";
 import { slugify } from "./admin.shared";
 
-// GET    /admin/categories        com contagem de uso
-// POST   /admin/categories        { name, icon?, color? }
-// PATCH  /admin/categories/:id    { name?, icon?, color? }   (o slug não muda: as cores padrão dependem dele)
-// DELETE /admin/categories/:id    remove a categoria dos itens que a usam
 type CategoryRow = { id: string; slug: string; name: string; icon: string | null; color: string | null };
 const dto = (c: CategoryRow) => ({ id: c.id, slug: c.slug, name: c.name, icon: c.icon, color: c.color });
 

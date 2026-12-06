@@ -4,14 +4,6 @@ import { prisma } from "../../lib/prisma";
 import { lessonCreateSchema, lessonUpdateSchema, idParams } from "./admin.schemas";
 import { slugify, uniqueSlug } from "./admin.shared";
 
-// ---------------------------------------------------------------------
-// Aulas (conteúdo em Markdown)
-//   GET    /admin/lessons/:id     com contentMd
-//   POST   /admin/lessons         { courseId, title, contentMd } → vai para o fim do curso
-//   PATCH  /admin/lessons/:id     { title?, contentMd?, isArchived? }
-//   DELETE /admin/lessons/:id
-// ---------------------------------------------------------------------
-
 const lessonDto = (c: {
   id: string;
   courseId: string;
@@ -74,7 +66,6 @@ export async function lessonAdminRoutes(app: FastifyInstance) {
     const current = await prisma.lesson.findUnique({ where: { id }, include: { course: true } });
     if (!current) throw new NotFoundError("Aula");
 
-    // Arquivar a última aula ativa de um curso publicado deixaria o curso vazio
     if (input.isArchived === true && !current.isArchived && current.course.isPublished) {
       const active = await prisma.lesson.count({ where: { courseId: current.courseId, isArchived: false } });
       if (active <= 1) {

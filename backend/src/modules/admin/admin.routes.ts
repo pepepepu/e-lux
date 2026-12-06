@@ -3,7 +3,6 @@ import { categoryAdminRoutes } from "./categories.admin";
 import { lessonAdminRoutes } from "./lessons.admin";
 import { courseAdminRoutes, formationAdminRoutes, moduleAdminRoutes } from "./containers.admin";
 
-// Prefixo /admin — tudo aqui exige papel TEACHER.
 export async function adminRoutes(app: FastifyInstance) {
   app.addHook("preHandler", app.requireRole("TEACHER"));
 

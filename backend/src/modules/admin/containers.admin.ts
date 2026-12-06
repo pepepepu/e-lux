@@ -21,19 +21,6 @@ import {
   uniqueSlug,
 } from "./admin.shared";
 
-// ---------------------------------------------------------------------
-// Formações, Módulos e Cursos (rotas do professor)
-//
-//   GET    /admin/<tipo>            lista tudo (inclui rascunhos e arquivados)
-//   GET    /admin/<tipo>/:id        detalhe + filhos na ordem
-//   POST   /admin/<tipo>            cria
-//   PATCH  /admin/<tipo>/:id        edita / publica / arquiva
-//   DELETE /admin/<tipo>/:id        exclui de vez
-//   PUT    /admin/formations/:id/modules   { ids } vínculos + ordem
-//   PUT    /admin/modules/:id/courses      { ids } vínculos + ordem
-//   PUT    /admin/courses/:id/lessons/order { ids } reordena aulas
-// ---------------------------------------------------------------------
-
 type Base = {
   id: string;
   slug: string;
@@ -60,7 +47,6 @@ const baseDto = (item: Base) => ({
 
 const childSelect = { id: true, title: true, isPublished: true, isArchived: true } as const;
 
-/** Campos simples do create/update (sem categorias, que ficam na tabela pivô). */
 function scalarData(input: ContainerCreate | ContainerUpdate, slug: string | undefined) {
   return {
     ...(input.title !== undefined && { title: input.title }),
@@ -71,9 +57,6 @@ function scalarData(input: ContainerCreate | ContainerUpdate, slug: string | und
   };
 }
 
-// =====================================================================
-// Formações
-// =====================================================================
 export async function formationAdminRoutes(app: FastifyInstance) {
   const slugExists = async (slug: string) => (await prisma.formation.count({ where: { slug } })) > 0;
 
@@ -157,7 +140,6 @@ export async function formationAdminRoutes(app: FastifyInstance) {
     if (!(await prisma.formation.count({ where: { id } }))) throw new NotFoundError("Formação");
     await assertAllExist(await prisma.module.count({ where: { id: { in: ids } } }), ids.length, "módulo");
 
-    // Recria os vínculos na ordem enviada (evita conflito no unique de order_index)
     await prisma.$transaction([
       prisma.formationModule.deleteMany({ where: { formationId: id } }),
       prisma.formationModule.createMany({
@@ -168,9 +150,6 @@ export async function formationAdminRoutes(app: FastifyInstance) {
   });
 }
 
-// =====================================================================
-// Módulos
-// =====================================================================
 export async function moduleAdminRoutes(app: FastifyInstance) {
   const slugExists = async (slug: string) => (await prisma.module.count({ where: { slug } })) > 0;
 
@@ -264,9 +243,6 @@ export async function moduleAdminRoutes(app: FastifyInstance) {
   });
 }
 
-// =====================================================================
-// Cursos
-// =====================================================================
 export async function courseAdminRoutes(app: FastifyInstance) {
   const slugExists = async (slug: string) => (await prisma.course.count({ where: { slug } })) > 0;
   const activeLessons = (courseId: string) => prisma.lesson.count({ where: { courseId, isArchived: false } });
@@ -304,7 +280,6 @@ export async function courseAdminRoutes(app: FastifyInstance) {
 
   app.post("/", async (request, reply) => {
     const input = containerCreateSchema.parse(request.body);
-    // Curso novo ainda não tem aulas: não pode nascer publicado
     if (input.isPublished) assertCanPublishCourse(0);
     await assertCategoriesExist(input.categoryIds);
     const slug = await uniqueSlug(input.slug || input.title, slugExists);
@@ -357,8 +332,6 @@ export async function courseAdminRoutes(app: FastifyInstance) {
     const sameSet = lessons.length === ids.length && lessons.every((c) => ids.includes(c.id));
     if (!sameSet) throw new AppError("Alguma aula da lista não pertence a este curso", 400, "INVALID_REFERENCE");
 
-    // Duas fases: índices negativos temporários e depois os definitivos,
-    // para não violar o unique (course_id, order_index) no meio do caminho.
     await prisma.$transaction([
       ...ids.map((lessonId, i) =>
         prisma.lesson.update({ where: { id: lessonId }, data: { orderIndex: -(i + 1) } }),

@@ -17,9 +17,7 @@ export type ChildRef = {
   title: string;
   isPublished: boolean;
   isArchived: boolean;
-  /** Só formações/módulos: quantos filhos o item vinculado tem (cursos / aulas) */
   childCount?: number;
-  /** Só aulas de um curso */
   updatedAt?: string;
 };
 
@@ -38,7 +36,6 @@ export type AdminContainer = {
 
 export type AdminContainerDetail = AdminContainer & {
   children: ChildRef[];
-  /** Só cursos: módulos onde o curso aparece */
   usedIn?: { id: string; title: string }[];
 };
 
@@ -65,7 +62,6 @@ export type AdminLesson = {
 
 const json = (body: unknown) => ({ body: JSON.stringify(body) });
 
-/** Endpoint que define vínculos + ordem dos filhos de cada tipo. */
 const CHILDREN_PATH: Record<ContainerKind, string> = {
   formations: "modules",
   modules: "courses",

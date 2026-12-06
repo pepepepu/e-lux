@@ -22,7 +22,6 @@ export function CategoriesPage() {
   const [color, setColor] = useState<string | null>(null);
   const [error, setError] = useState<unknown>(null);
   const [creating, setCreating] = useState(false);
-  // O formulário de criação só aparece depois de clicar em "Nova categoria"
   const [formOpen, setFormOpen] = useState(false);
 
   const openForm = () => setFormOpen(true);
@@ -34,7 +33,6 @@ export function CategoriesPage() {
     setError(null);
   };
 
-  /** Executa, recarrega a lista e avisa. Relança o erro para o chamador decidir. */
   const run = async (action: () => Promise<unknown>, success: string) => {
     setError(null);
     try {

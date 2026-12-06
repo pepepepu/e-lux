@@ -2,11 +2,6 @@ import { CircleNotch, Tray, type Icon } from "@phosphor-icons/react";
 import { useEffect, useState, type ReactNode } from "react";
 import { LevelShape, type Level } from "./LevelShape";
 
-/**
- * Loading State: spinner + texto que ocupa todo o espaço disponível.
- * Para carregamentos de conteúdo grande (listagens, telas inteiras).
- * `label` pode ser uma lista: os textos se alternam enquanto carrega.
- */
 export function LoadingState({ label = "Carregando…" }: { label?: string | string[] }) {
   const labels = Array.isArray(label) ? label : [label];
   const [index, setIndex] = useState(0);
@@ -25,10 +20,6 @@ export function LoadingState({ label = "Carregando…" }: { label?: string | str
   );
 }
 
-/**
- * Empty State: quando não há registros. Ocupa o espaço restante da área.
- * Use `level` para mostrar a forma do nível (⬡ formação · ▢ módulo · ○ curso).
- */
 export function EmptyState({
   title,
   description,

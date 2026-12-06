@@ -11,14 +11,9 @@ export type FooterAction = {
   onAction: () => void;
   tone?: "default" | "primary" | "danger";
   disabled?: boolean;
-  /** Ação que exige segurar o botão por N ms (ex.: excluir = 5000). */
   holdMs?: number;
 };
 
-/**
- * Footer fixo (sem fundo) com botões-ícone de vidro alinhados à direita.
- * Cada botão expande mostrando o texto ao passar o mouse ou focar.
- */
 export function ActionFooter({ actions }: { actions: FooterAction[] }) {
   const { footerSlot } = useShell();
   const bar = (
@@ -28,11 +23,9 @@ export function ActionFooter({ actions }: { actions: FooterAction[] }) {
       )}
     </div>
   );
-  // Renderiza no rodapé fixo do painel de conteúdo (fora da área que rola)
   return footerSlot ? createPortal(bar, footerSlot) : <div className="action-footer no-print">{bar}</div>;
 }
 
-/** Texto que revela ao lado do ícone (anima até a largura exata do texto). */
 function Reveal({ children }: { children: string }) {
   return (
     <span className="action-btn__reveal">
@@ -57,10 +50,6 @@ function ActionButton({ label, icon: IconComponent, onAction, tone = "default", 
   );
 }
 
-/**
- * Botão de "segurar para confirmar": precisa ficar pressionado durante
- * `holdMs` (mouse, toque ou Espaço/Enter). Soltar antes cancela.
- */
 function HoldButton({ label, icon: IconComponent, onAction, tone = "danger", disabled, holdMs }: FooterAction & { holdMs: number }) {
   const fillRef = useRef<HTMLSpanElement>(null);
   const tween = useRef<gsap.core.Tween | null>(null);
@@ -81,7 +70,7 @@ function HoldButton({ label, icon: IconComponent, onAction, tone = "danger", dis
     const progress = { value: 0 };
     tween.current = gsap.to(progress, {
       value: 1,
-      duration: holdMs / 1000, // tempo funcional: não encurta com "reduzir movimento"
+      duration: holdMs / 1000,
       ease: "none",
       onUpdate: () => {
         if (fillRef.current) gsap.set(fillRef.current, { scaleX: progress.value });
@@ -135,7 +124,6 @@ function HoldButton({ label, icon: IconComponent, onAction, tone = "danger", dis
   );
 }
 
-/** Toggle (switch) acessível. */
 export function Toggle({
   checked,
   onChange,

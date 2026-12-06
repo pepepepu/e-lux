@@ -8,18 +8,10 @@ export type SearchResults = {
   formations: CatalogFormation[];
   modules: CatalogModule[];
   courses: CatalogCourse[];
-  /** Categorias cujo nome/slug bateu com a busca (ex.: "uiux" → UI/UX). */
   matchedCategories: CategoryRef[];
   total: number;
 };
 
-/**
- * Busca global "inteligente":
- * - Ignora maiúsculas, acentos, espaços, barras e pontuação ("UIUX" = "UI/UX" = "ui ux").
- * - Procura no título, na descrição e nas categorias de cada item.
- * - Também aceita termos separados em qualquer ordem: "react hooks" acha
- *   "Hooks no React" (cada palavra precisa aparecer em algum lugar).
- */
 export function searchCatalog(catalog: Catalog, rawQuery: string): SearchResults {
   const query = rawQuery.trim();
   const whole = normalizeForSearch(query);
@@ -52,7 +44,6 @@ export function searchCatalog(catalog: Catalog, rawQuery: string): SearchResults
     return false;
   };
 
-  // Itens cujo TÍTULO bate vêm antes dos que bateram só pela categoria/descrição
   const rank = <T extends Searchable>(items: T[]) =>
     items
       .filter(matches)
@@ -81,7 +72,6 @@ export function searchCatalog(catalog: Catalog, rawQuery: string): SearchResults
 
 export type CategoryGroup<T> = { category: CategoryRef | null; items: T[] };
 
-/** Agrupa itens por categoria. Itens com várias categorias aparecem em cada uma. */
 export function groupByCategory<T extends { categories: CategoryRef[] }>(
   items: T[],
   categories: CategoryRef[],

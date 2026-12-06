@@ -8,19 +8,11 @@ export const ENROLL_MESSAGE =
   "Matricule-se neste curso (ou em um módulo/formação que o inclua) para estudar e salvar seu progresso";
 
 export type EnrollmentScope = {
-  /** Matrículas diretas (o que o aluno clicou em "Matricule-se") */
   direct: { formations: Set<string>; modules: Set<string>; courses: Set<string> };
-  /** Módulos cobertos: diretos + módulos das formações matriculadas */
   moduleIds: Set<string>;
-  /** Cursos cobertos: diretos + cursos dos módulos cobertos */
   courseIds: Set<string>;
 };
 
-/**
- * O que o aluno pode estudar, considerando que a matrícula vale para baixo:
- * Formação → seus módulos → seus cursos; Módulo → seus cursos.
- * (Só conteúdo publicado e não arquivado entra na cobertura.)
- */
 export async function loadEnrollmentScope(userId: string): Promise<EnrollmentScope> {
   const [courses, modules, formations] = await Promise.all([
     prisma.courseEnrollment.findMany({ where: { userId }, select: { courseId: true } }),
@@ -55,11 +47,6 @@ export async function loadEnrollmentScope(userId: string): Promise<EnrollmentSco
   return { direct, moduleIds, courseIds };
 }
 
-// ---------------------------------------------------------------------
-// POST   /learn/enrollments/:type/:id   → "Matricule-se"
-// DELETE /learn/enrollments/:type/:id   → cancelar matrícula (o progresso fica)
-//   :type = courses | modules | formations
-// ---------------------------------------------------------------------
 const params = z.object({
   type: z.enum(["courses", "modules", "formations"]),
   id: z.uuid("ID inválido"),

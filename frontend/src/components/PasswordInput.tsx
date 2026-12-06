@@ -4,7 +4,6 @@ import { IconButton } from "./IconButton";
 
 type Props = Omit<InputHTMLAttributes<HTMLInputElement>, "type"> & { label: string };
 
-/** Campo de senha com botão de olho para mostrar/ocultar o que foi digitado. */
 export function PasswordInput({ label, className = "", ...props }: Props) {
   const [visible, setVisible] = useState(false);
   const id = useId();

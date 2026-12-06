@@ -2,11 +2,6 @@ import { useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent } from
 
 export type Placement = { up: boolean; right: boolean };
 
-/**
- * Base dos menus flutuantes (dropdown, seletor de ícone, de cor):
- * - decide se abre para cima/para a esquerda conforme o espaço na tela;
- * - fecha ao clicar fora.
- */
 export function usePopover(open: boolean, close: () => void, size: { width: number; height: number }) {
   const rootRef = useRef<HTMLDivElement>(null);
   const triggerRef = useRef<HTMLButtonElement>(null);
@@ -36,11 +31,6 @@ export function usePopover(open: boolean, close: () => void, size: { width: numb
   return { rootRef, triggerRef, placement };
 }
 
-/**
- * Navegação por teclado numa lista/grade de opções (role="option"):
- * setas, Home/End, Esc fecha (devolvendo o foco), Tab fecha.
- * `columns` = 1 para listas verticais.
- */
 export function handleOptionKeys(
   event: KeyboardEvent<HTMLElement>,
   container: HTMLElement | null,
@@ -75,7 +65,6 @@ export function handleOptionKeys(
   }
 }
 
-/** Ao abrir: foca a opção selecionada (ou a primeira) sem pular a página. */
 export function focusSelected(container: HTMLElement | null) {
   const target =
     container?.querySelector<HTMLElement>('[role="option"][aria-selected="true"]') ??

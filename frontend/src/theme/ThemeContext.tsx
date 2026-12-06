@@ -2,11 +2,11 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useState, t
 
 export type Theme = "light" | "dark";
 
-const STORAGE_KEY = "elux:theme"; // mesma chave lida pelo script do index.html
+const STORAGE_KEY = "elux:theme";
 
 function readInitialTheme(): Theme {
   const fromDom = document.documentElement.dataset.theme;
-  return fromDom === "dark" ? "dark" : "light"; // claro é o padrão
+  return fromDom === "dark" ? "dark" : "light";
 }
 
 type ThemeContextValue = { theme: Theme; toggleTheme: () => void; setTheme: (theme: Theme) => void };
@@ -21,7 +21,6 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
     try {
       localStorage.setItem(STORAGE_KEY, theme);
     } catch {
-      /* ignora */
     }
   }, [theme]);
 

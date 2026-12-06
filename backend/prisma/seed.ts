@@ -3,10 +3,6 @@ import { PrismaNeon } from "@prisma/adapter-neon";
 import argon2 from "argon2";
 import { PrismaClient } from "../src/generated/prisma/client";
 
-// Seed mínimo e idempotente: só categorias (+ professor opcional).
-// Nenhum conteúdo fictício: formações, módulos, cursos e aulas são
-// criados pelo professor no painel (importando os .md reais).
-
 const connectionString = process.env.DATABASE_URL_UNPOOLED ?? process.env.DATABASE_URL;
 if (!connectionString) throw new Error("Defina DATABASE_URL_UNPOOLED no .env");
 
@@ -33,8 +29,6 @@ async function main() {
   }
   console.log(`✅ ${CATEGORIES.length} categorias garantidas.`);
 
-  // Professor inicial: só se SEED_TEACHER_EMAIL e SEED_TEACHER_PASSWORD estiverem no .env.
-  // Para promover uma conta que já existe, use: npm run user:role -- email@x.com TEACHER
   const email = process.env.SEED_TEACHER_EMAIL?.trim().toLowerCase();
   const password = process.env.SEED_TEACHER_PASSWORD;
   if (email && password) {

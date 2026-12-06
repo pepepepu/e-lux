@@ -1,14 +1,9 @@
 import { cleanMarkdown, cleanText } from "./sanitize";
 
-export const MAX_MD_BYTES = 1024 * 1024; // 1 MB
+export const MAX_MD_BYTES = 1024 * 1024;
 
 export type ImportedMarkdown = { title: string | null; content: string };
 
-/**
- * Lê um .md no navegador (FileReader) e extrai o título:
- * 1º do frontmatter (`title: ...`), senão do primeiro `# Título`.
- * O frontmatter é removido do conteúdo salvo.
- */
 export function readMarkdownFile(file: File): Promise<ImportedMarkdown> {
   return new Promise((resolve, reject) => {
     if (!/\.(md|markdown|mdx?|txt)$/i.test(file.name)) {

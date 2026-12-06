@@ -6,7 +6,6 @@ import { ContainerPage } from "./ContainerPage";
 import { TeacherHome } from "./TeacherHome";
 import { UsersPage } from "./UsersPage";
 
-/** Área exclusiva do professor: /teacher/* */
 export function TeacherRoutes() {
   return (
     <Routes>

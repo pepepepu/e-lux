@@ -19,11 +19,8 @@ type MobilePane = "list" | "content";
 type ShellContextValue = {
   hasList: boolean;
   mobilePane: MobilePane;
-  /** No mobile: mostra a lista/trilha. */
   showList: () => void;
-  /** No mobile: mostra o conteúdo (ex.: depois de escolher um curso). */
   showContent: () => void;
-  /** Área fixa no rodapé do painel de conteúdo (fora da rolagem). */
   footerSlot: HTMLElement | null;
 };
 
@@ -38,37 +35,21 @@ const ShellContext = createContext<ShellContextValue>({
 export const useShell = () => useContext(ShellContext);
 
 type Props = {
-  /** Coluna central (trilha, lista de cursos/aulas). Opcional. */
   list?: ReactNode;
-  /** Painel principal (leitura / visão geral). */
   children: ReactNode;
-  /** Painel inicial no mobile quando existe lista. */
   initialMobilePane?: MobilePane;
-  /**
-   * "panel" (padrão): a coluna inteira rola.
-   * "content": a coluna não rola; o conteúdo controla (cabeçalho fixo + lista rolável).
-   */
   listScroll?: "panel" | "content";
 };
 
-/**
- * Layout em 100dvh com 3 painéis: Sidebar · Lista · Conteúdo.
- * - Desktop: sidebar e lista recolhem com animação de largura (GSAP).
- * - Modo Foco: esconde os dois e deixa só o conteúdo.
- * - Mobile: barra inferior no lugar da sidebar; lista e conteúdo se alternam.
- */
 export function AppShell({ list, children, initialMobilePane = "list", listScroll = "panel" }: Props) {
   const { sidebarOpen, listOpen, focus, toggleSidebar, toggleList, pomodoroOpen, closePomodoro, exitFocus } =
     useStudyModes();
   const { user } = useAuth();
   const { exportable } = useExportContext();
 
-  // Modos de estudo (foco, pomodoro, exportar, imprimir) são do ALUNO e só
-  // aparecem com uma aula aberta (a aula registra o conteúdo exportável).
   const isStudent = user?.role === "STUDENT";
   const showDock = isStudent && exportable !== null;
 
-  // Saiu da aula com o Modo Foco ligado: desliga (a dock some junto)
   useEffect(() => {
     if (focus && !showDock) exitFocus();
   }, [focus, showDock, exitFocus]);
@@ -86,8 +67,6 @@ export function AppShell({ list, children, initialMobilePane = "list", listScrol
   const listRef = useRef<HTMLElement>(null);
   const firstRun = useRef(true);
 
-  // Anima largura + opacidade dos painéis. Na 1ª execução aplica sem animar
-  // (useGSAP roda antes da pintura, então não há "pulo" visual).
   useGSAP(
     () => {
       const panels: [HTMLElement | null, boolean, number][] = [
@@ -96,7 +75,6 @@ export function AppShell({ list, children, initialMobilePane = "list", listScrol
       ];
 
       if (!isDesktop) {
-        // No mobile o CSS manda: limpa estilos inline deixados pelo GSAP.
         panels.forEach(([el]) => el && gsap.set(el, { clearProps: "width,opacity,visibility" }));
         firstRun.current = true;
         return;
@@ -181,12 +159,10 @@ export function AppShell({ list, children, initialMobilePane = "list", listScrol
           <div className="shell__main-scroll scroll-area" id="conteudo">
             {children}
           </div>
-          {/* Rodapé fixo do conteúdo (ex.: ações do editor), fora da rolagem */}
           <div ref={setFooterSlot} className="shell__footer-slot no-print" />
         </main>
 
         {showDock && <Dock />}
-        {/* O Pomodoro, se já estiver rodando, continua visível fora da aula */}
         {isStudent && pomodoroOpen && <Pomodoro onClose={closePomodoro} />}
         <MobileNav />
       </div>

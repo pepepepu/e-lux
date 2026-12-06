@@ -2,15 +2,10 @@ import { z } from "zod";
 import { markdownText, multilineText, plainText } from "../../lib/sanitize";
 import { slugify } from "./admin.shared";
 
-// ---------------------------------------------------------------------
-// Validação + sanitização de tudo que o professor envia.
-// ---------------------------------------------------------------------
-
 export const idParams = z.object({ id: z.uuid("ID inválido") });
 
 const uniqueIds = (ids: string[]) => new Set(ids).size === ids.length;
 
-/** Limite de categorias por tipo (o front usa os mesmos números). */
 export const MAX_CATEGORIES = { formations: 3, modules: 5, courses: 3 } as const;
 
 const categoryIdsUpTo = (max: number) =>
@@ -28,7 +23,6 @@ const slug = z
   .transform(slugify)
   .pipe(z.string().max(160, "Slug muito longo"));
 
-// Formação, Módulo e Curso têm os mesmos campos editáveis (muda só o limite de categorias)
 export const containerCreateSchemaFor = (maxCategories: number) =>
   z.object({
     title,
@@ -38,7 +32,6 @@ export const containerCreateSchemaFor = (maxCategories: number) =>
     isPublished: z.boolean().optional(),
   });
 
-// Sem defaults no update: campo ausente = não mexer
 export const containerUpdateSchemaFor = (maxCategories: number) =>
   z.object({
     title: title.optional(),
@@ -54,7 +47,6 @@ export const containerUpdateSchema = containerUpdateSchemaFor(MAX_CATEGORIES.for
 export const moduleCreateSchema = containerCreateSchemaFor(MAX_CATEGORIES.modules);
 export const moduleUpdateSchema = containerUpdateSchemaFor(MAX_CATEGORIES.modules);
 
-/** Lista ordenada de IDs (define vínculos + ordem de uma vez). */
 export const orderedIdsSchema = z.object({
   ids: z.array(z.uuid("ID inválido")).max(500).refine(uniqueIds, "Item repetido na lista"),
 });
@@ -71,14 +63,12 @@ export const lessonUpdateSchema = z.object({
   isArchived: z.boolean().optional(),
 });
 
-/** Nome de um ícone Phosphor (ex.: "Browser", "PaintBrush"). null = ícone padrão. */
 const categoryIcon = z
   .string()
   .trim()
   .regex(/^[A-Z][A-Za-z0-9]{1,39}$/, "Ícone inválido")
   .nullable();
 
-/** Chave de cor da paleta do front (ex.: "azul", "rosa"). null = cor padrão. */
 const categoryColor = z
   .string()
   .trim()

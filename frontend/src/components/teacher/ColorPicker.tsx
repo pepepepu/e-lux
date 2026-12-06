@@ -7,10 +7,6 @@ const COLUMNS = 7;
 
 type Option = { key: string | null; label: string; color: string; bg: string };
 
-/**
- * Select customizado de cor da categoria: amostras em grade num painel
- * flutuante. `null` = cor padrão (a da categoria padrão pelo slug, ou neutra).
- */
 export function ColorPicker({
   value,
   onChange,

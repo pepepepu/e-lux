@@ -10,11 +10,8 @@ import { LogoMark } from "./Logo";
 import { navItemsFor } from "./nav";
 import { SidebarSearch } from "./SidebarSearch";
 
-// Cada página monta o próprio AppShell (e a Sidebar junto). A posição do
-// indicador fica guardada aqui para animar do item anterior até o novo.
 let lastIndicator: { y: number; height: number } | null = null;
 
-/** Indicador que desliza até o item ativo da navegação. */
 function useNavIndicator() {
   const navRef = useRef<HTMLElement>(null);
   const indicatorRef = useRef<HTMLSpanElement>(null);
@@ -58,7 +55,6 @@ export function Sidebar() {
         e-lux
       </Link>
 
-      {/* Busca global é do catálogo do aluno; o professor filtra dentro de cada lista */}
       {user?.role !== "TEACHER" && <SidebarSearch />}
 
       <nav ref={navRef} className="sidebar__nav" aria-label="Navegação principal">

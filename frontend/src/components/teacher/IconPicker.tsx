@@ -13,11 +13,6 @@ const OPTIONS: Option[] = [
   ...Object.entries(ICON_LIBRARY).map(([name, { label }]) => ({ name, label })),
 ];
 
-/**
- * Select customizado de ícone da categoria: o botão mostra o ícone atual e
- * abre um painel flutuante com os ícones em grade. `null` = ícone padrão.
- * Teclado: setas navegam na grade, Enter/Espaço escolhe, Esc fecha.
- */
 export function IconPicker({
   value,
   onChange,
@@ -26,9 +21,7 @@ export function IconPicker({
 }: {
   value: string | null;
   onChange: (icon: string | null) => void;
-  /** slug da categoria (ícone e cor padrão) */
   slug?: string;
-  /** cor escolhida (chave da paleta), para pré-visualizar */
   color?: string | null;
 }) {
   const [open, setOpen] = useState(false);

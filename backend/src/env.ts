@@ -1,7 +1,5 @@
 import { z } from "zod";
 
-// Valida as variáveis de ambiente na inicialização: se faltar algo,
-// o servidor nem sobe (melhor do que falhar no meio de uma request).
 const envSchema = z.object({
   NODE_ENV: z.enum(["development", "test", "production"]).default("development"),
   PORT: z.coerce.number().int().positive().default(3333),

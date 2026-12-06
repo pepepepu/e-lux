@@ -1,6 +1,5 @@
 import { ApiError } from "../api/client";
 
-// Mostra a mensagem da API e, em erros de validação, a lista de campos.
 export function FormErrors({ error }: { error: unknown }) {
   if (!error) return null;
 

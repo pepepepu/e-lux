@@ -3,7 +3,6 @@ import { useEffect, useRef, useState, type FormEvent } from "react";
 import { useNavigate, useSearchParams } from "react-router";
 import { cleanText } from "../lib/sanitize";
 
-/** Campo de busca global na sidebar. Atalho: tecla "/". */
 export function SidebarSearch() {
   const navigate = useNavigate();
   const [params] = useSearchParams();

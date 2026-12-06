@@ -15,7 +15,6 @@ import { normalizeForSearch } from "../../lib/sanitize";
 import { ContainerEditor } from "./ContainerEditor";
 import { KIND_META, STATUS_LABEL, statusOf, type Status } from "./teacherMeta";
 
-/** /teacher/formations | modules | courses  (+ /:id ou /new) */
 export function ContainerPage({ kind }: { kind: ContainerKind }) {
   const { id } = useParams();
   const navigate = useNavigate();
@@ -79,7 +78,6 @@ function ContainerList({
   const [query, setQuery] = useState("");
   const [filter, setFilter] = useState<Filter>("all");
 
-  // A busca vale para todas as abas; as abas contam o que a busca encontrou
   const matching = useMemo(() => {
     const q = normalizeForSearch(query);
     return (items ?? []).filter(
@@ -98,7 +96,6 @@ function ContainerList({
 
   return (
     <div className="list-pane">
-      {/* Fixo: título, busca e abas */}
       <div className="list-pane__head">
         <div className="list-pane__title-row">
           <div>
@@ -138,7 +135,6 @@ function ContainerList({
         />
       </div>
 
-      {/* Só esta parte rola */}
       <div className="list-pane__body scroll-area">
         {error !== null && <FormErrors error={error} />}
         {items === null && loading && <LoadingState label={`Carregando ${meta.title.toLowerCase()}…`} />}

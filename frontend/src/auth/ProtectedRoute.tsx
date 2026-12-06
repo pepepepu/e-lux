@@ -8,11 +8,9 @@ import { useAuth } from "./useAuth";
 
 type Props = {
   children: ReactNode;
-  /** Se informado, só esses papéis entram. Sem isso, basta estar logado. */
   roles?: Role[];
 };
 
-// Proteção de UX apenas: quem garante a permissão de verdade é a API.
 export function ProtectedRoute({ children, roles }: Props) {
   const { user, loading, sessionEnded } = useAuth();
   const location = useLocation();
@@ -26,8 +24,6 @@ export function ProtectedRoute({ children, roles }: Props) {
   }
 
   if (!user) {
-    // Depois de um logout, não guarda a rota atual: quem entrar em seguida
-    // (talvez outra conta, com outro papel) começa do próprio início.
     return <Navigate to="/login" replace state={sessionEnded ? null : { from: location.pathname }} />;
   }
 

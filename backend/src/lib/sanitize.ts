@@ -1,20 +1,10 @@
 import { z } from "zod";
 
-// ---------------------------------------------------------------------
-// Sanitização de entrada (defesa em profundidade contra XSS/lixo).
-// O front também limpa, mas a API nunca confia nele.
-// ---------------------------------------------------------------------
-
-// Caracteres de controle (exceto \t e \n), "zero-width" e BOM
 const CONTROL_CHARS = /[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F​-‍﻿]/g;
-// Blocos perigosos inteiros (com conteúdo): <script>…</script>, <style>…</style> etc.
 const DANGEROUS_BLOCKS = /<\s*(script|style|iframe|object|embed|noscript|template)\b[^>]*>[\s\S]*?<\s*\/\s*\1\s*>/gi;
-// Qualquer tag HTML restante
 const HTML_TAGS = /<\/?[a-z!][^>]*>/gi;
-// Esquemas perigosos que poderiam virar link
 const DANGEROUS_SCHEMES = /\b(?:javascript|vbscript|data)\s*:/gi;
 
-/** Texto simples de uma linha (nomes, títulos): sem HTML, sem controle, espaços normalizados. */
 export function cleanPlainText(value: string): string {
   return value
     .normalize("NFC")
@@ -26,7 +16,6 @@ export function cleanPlainText(value: string): string {
     .trim();
 }
 
-/** Texto de várias linhas (descrições): igual ao acima, mas preserva quebras de linha. */
 export function cleanMultilineText(value: string): string {
   return value
     .normalize("NFC")
@@ -40,12 +29,6 @@ export function cleanMultilineText(value: string): string {
     .trim();
 }
 
-/**
- * Markdown: guardado como texto puro (TEXT). Aqui só removemos lixo e
- * blocos <script>/<iframe> etc. O resto do HTML embutido fica no texto,
- * mas NUNCA é renderizado como HTML: o front usa react-markdown sem
- * rehype-raw + rehype-sanitize.
- */
 export function cleanMarkdown(value: string): string {
   return value
     .normalize("NFC")
@@ -54,8 +37,6 @@ export function cleanMarkdown(value: string): string {
     .replace(DANGEROUS_BLOCKS, "")
     .trim();
 }
-
-// ---- Schemas Zod prontos ------------------------------------------------
 
 type Bounds = { min?: number; max: number; label: string };
 

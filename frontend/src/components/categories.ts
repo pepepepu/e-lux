@@ -18,7 +18,6 @@ import { iconByName } from "./iconLibrary";
 
 export type CategoryStyle = { name: string; icon: Icon; color: string; bg: string };
 
-// Chave = slug da categoria no banco (ver backend/prisma/seed.ts).
 export const CATEGORY_STYLES: Record<string, CategoryStyle> = {
   "front-end": { name: "Front-end", icon: Browser, color: "#1D4ED8", bg: "#EFF6FF" },
   "back-end": { name: "Back-end", icon: HardDrives, color: "#4338CA", bg: "#EEF2FF" },
@@ -34,13 +33,8 @@ export const CATEGORY_STYLES: Record<string, CategoryStyle> = {
   git: { name: "Git", icon: GitBranch, color: "#B91C1C", bg: "#FEF2F2" },
 };
 
-// Categorias novas (criadas pelo professor) sem cor escolhida usam este estilo neutro
 const NEUTRAL = { color: "#475569", bg: "#EEF0F3" };
 
-/**
- * Paleta que o professor pode escolher para uma categoria. A chave é o que vai
- * para o banco; texto escuro o bastante para contraste AA sobre o fundo claro.
- */
 export const CATEGORY_COLORS: Record<string, { label: string; color: string; bg: string }> = {
   azul: { label: "Azul", color: "#1D4ED8", bg: "#EFF6FF" },
   indigo: { label: "Índigo", color: "#4338CA", bg: "#EEF2FF" },
@@ -56,19 +50,13 @@ export const CATEGORY_COLORS: Record<string, { label: string; color: string; bg:
   ardosia: { label: "Ardósia", color: "#334155", bg: "#F1F5F9" },
 };
 
-/** Aceita o slug ou a categoria inteira (com ícone e cor escolhidos pelo professor). */
 export type CategoryInput = string | { slug: string; icon?: string | null; color?: string | null; name?: string };
 
-/** Cor padrão (sem escolha do professor): a da categoria padrão pelo slug, ou neutra. */
 export function defaultCategoryColor(slug: string) {
   const base = CATEGORY_STYLES[slug];
   return { color: base?.color ?? NEUTRAL.color, bg: base?.bg ?? NEUTRAL.bg };
 }
 
-/**
- * Visual de uma categoria: cor e ícone escolhidos pelo professor; sem escolha,
- * os padrões do slug (paleta fixa das categorias padrão) ou o estilo neutro.
- */
 export function categoryStyle(category: CategoryInput): CategoryStyle {
   const slug = typeof category === "string" ? category : category.slug;
   const chosenIcon = typeof category === "string" ? null : iconByName(category.icon);

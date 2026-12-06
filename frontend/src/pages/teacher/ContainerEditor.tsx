@@ -31,11 +31,6 @@ const formFrom = (d: AdminContainerDetail): Form => ({
   isPublished: d.isPublished,
 });
 
-/**
- * Detalhe de Formação / Módulo / Curso.
- * - Visualização: dados + filhos (somente leitura) e footer Editar · Arquivar · Excluir (segurar 5s).
- * - Edição: formulário, toggle de publicação, ordem/adição de filhos e footer Salvar · Cancelar.
- */
 export function ContainerEditor({
   kind,
   id,
@@ -61,16 +56,11 @@ export function ContainerEditor({
   const [form, setForm] = useState<Form>(EMPTY);
   const [order, setOrder] = useState<ChildRef[]>([]);
   const [busy, setBusy] = useState(false);
-  // Aulas importadas nesta edição já existem no banco: ao cancelar, recarrega
   const [importedDuringEdit, setImportedDuringEdit] = useState(false);
-  // Erro de validação (com lista de campos) aparece no formulário; o resto vira toast
   const [error, setError] = useState<unknown>(null);
 
   const current = detail.data;
 
-  // Sincroniza o estado local quando o item carrega/recarrega. Durante a edição
-  // não mexe (uma recarga em segundo plano não pode apagar o que foi digitado);
-  // ao sair da edição (salvar ou cancelar) volta a refletir o item salvo.
   useEffect(() => {
     if (!current || editing) return;
     setForm(formFrom(current));
@@ -120,7 +110,6 @@ export function ContainerEditor({
         return;
       }
 
-      // Ordem/vínculos primeiro: publicar um curso exige aulas já salvas
       let saved = current!;
       if (orderDirty) saved = await adminApi.setChildren(kind, id, order.map((c) => c.id));
       if (formDirty) saved = await adminApi.update(kind, id, { ...payload, isPublished: form.isPublished });
@@ -139,7 +128,7 @@ export function ContainerEditor({
       return;
     }
     if (importedDuringEdit) {
-      void detail.reload(); // a sincronização abaixo repõe formulário e ordem
+      void detail.reload();
     } else if (current) {
       setForm(formFrom(current));
       setOrder(current.children);
@@ -285,7 +274,6 @@ export function ContainerEditor({
           />
 
           <FormErrors error={error} />
-          {/* Enter no formulário também salva */}
           <button type="submit" hidden aria-hidden="true" tabIndex={-1} />
         </form>
       ) : (
@@ -329,8 +317,6 @@ export function ContainerEditor({
           editable={editing}
           confirmLeave={confirmLeave}
           onImported={(updated) => {
-            // Mantém a ordem ainda não salva e acrescenta as aulas novas no fim.
-            // (Não atualiza `detail` aqui para não descartar a reordenação em andamento.)
             setOrder((prev) => [
               ...prev.filter((c) => updated.children.some((u) => u.id === c.id)),
               ...updated.children.filter((u) => !prev.some((c) => c.id === u.id)),

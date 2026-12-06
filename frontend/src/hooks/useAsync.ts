@@ -1,6 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 
-/** Carrega dados assíncronos com estado de loading/erro e recarga manual. */
 export function useAsync<T>(loader: () => Promise<T>, deps: unknown[]) {
   const [data, setData] = useState<T | null>(null);
   const [loading, setLoading] = useState(true);
@@ -30,7 +29,6 @@ export function useAsync<T>(loader: () => Promise<T>, deps: unknown[]) {
 
   useEffect(() => {
     void reload();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, deps);
 
   return { data, setData, loading, error, reload };

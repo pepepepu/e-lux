@@ -16,21 +16,15 @@ type Props = {
   title: string;
   description: string | null;
   categories: CategoryRef[];
-  /** Ex.: "4 módulos", "12 aulas" */
   meta: string;
-  /** Onde o item aparece (módulos de um curso, formações de um módulo) */
   parents?: ParentRef[];
-  /** Destino ao clicar (página de estudo do item) */
   to?: string;
-  /** Aluno matriculado (direto ou por um nível acima) */
   isEnrolled?: boolean;
 };
 
-/** Rota de estudo de cada nível. */
 export const learnPath = (level: Level, id: string) =>
   level === "formation" ? `/learn/formations/${id}` : level === "module" ? `/learn/modules/${id}` : `/learn/courses/${id}`;
 
-/** Card do catálogo. A forma do ícone diz o nível: ⬡ formação · ▢ módulo · ○ curso. */
 export function CatalogCard({ level, title, description, categories, meta, parents = [], to, isEnrolled = false }: Props) {
   const main = categories[0];
   const icon = main ? categoryStyle(main).icon : LEVEL_ICON[level];

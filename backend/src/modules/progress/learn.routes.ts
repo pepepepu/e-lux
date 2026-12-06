@@ -19,27 +19,14 @@ const idParams = z.object({ id: z.uuid("ID inválido") });
 const LOCKED_MESSAGE = "Conclua os cursos anteriores do módulo para desbloquear este curso";
 
 const enrollmentOf = (direct: boolean, covered: boolean) => ({
-  isEnrolled: covered, // pode estudar (matrícula direta ou por um nível acima)
-  isDirect: direct, // clicou em "Matricule-se" neste item (pode cancelar aqui)
+  isEnrolled: covered,
+  isDirect: direct,
 });
 
-// ---------------------------------------------------------------------
-// Experiência do aluno — prefixo /learn (exige login)
-//   GET    /learn/dashboard
-//   GET    /learn/formations/:id
-//   GET    /learn/modules/:id          trilha com isCompleted / isUnlocked
-//   GET    /learn/courses/:id
-//   GET    /learn/lessons/:id          conteúdo (exige matrícula + desbloqueio)
-//   POST   /learn/lessons/:id/complete
-//   DELETE /learn/lessons/:id/complete
-//   POST   /learn/enrollments/:type/:id   "Matricule-se"
-//   DELETE /learn/enrollments/:type/:id   cancelar matrícula
-// ---------------------------------------------------------------------
 export async function learnRoutes(app: FastifyInstance) {
   app.addHook("preHandler", app.authenticate);
   await app.register(enrollmentRoutes);
 
-  /** Verifica matrícula + desbloqueio antes de abrir/concluir uma aula. */
   const assertCanStudy = async (courseId: string, userId: string, lessonIds: string[]) => {
     const scope = await loadEnrollmentScope(userId);
     if (!scope.courseIds.has(courseId)) throw new ForbiddenError(ENROLL_MESSAGE);
@@ -48,7 +35,6 @@ export async function learnRoutes(app: FastifyInstance) {
     return access;
   };
 
-  // ===== Módulo: a trilha =================================================
   app.get("/modules/:id", async (request) => {
     const { id } = idParams.parse(request.params);
     const userId = request.user.sub;
@@ -80,12 +66,10 @@ export async function learnRoutes(app: FastifyInstance) {
       enrollment: enrollmentOf(scope.direct.modules.has(mod.id), scope.moduleIds.has(mod.id)),
       progress: summarize(results),
       courses: items,
-      // "Etapa atual": primeiro curso disponível ainda não concluído
       currentCourseId: items.find((c) => c.status === "AVAILABLE")?.id ?? null,
     };
   });
 
-  // ===== Formação =========================================================
   app.get("/formations/:id", async (request) => {
     const { id } = idParams.parse(request.params);
     const userId = request.user.sub;
@@ -125,12 +109,11 @@ export async function learnRoutes(app: FastifyInstance) {
       description: formation.description,
       categories: flat(formation),
       enrollment: enrollmentOf(direct, direct),
-      progress: summarize(allResults), // curso repetido conta uma vez
+      progress: summarize(allResults),
       modules,
     };
   });
 
-  // ===== Curso ============================================================
   app.get("/courses/:id", async (request) => {
     const { id } = idParams.parse(request.params);
     const userId = request.user.sub;
@@ -162,7 +145,6 @@ export async function learnRoutes(app: FastifyInstance) {
       ...completion,
       enrollment: enrollmentOf(scope.direct.courses.has(course.id), isEnrolled),
       isUnlocked: access.isUnlocked,
-      // Estudar exige as duas coisas: estar matriculado E ter o curso desbloqueado
       isAccessible: isEnrolled && access.isAccessible,
       modules: access.modules,
       nextLessonId: nextPendingLesson(lessonIds, access.done),
@@ -175,7 +157,6 @@ export async function learnRoutes(app: FastifyInstance) {
     };
   });
 
-  // ===== Aula (leitura) ===================================================
   app.get("/lessons/:id", async (request) => {
     const { id } = idParams.parse(request.params);
     const userId = request.user.sub;
@@ -193,7 +174,6 @@ export async function learnRoutes(app: FastifyInstance) {
     const ids = siblings.map((s) => s.id);
     const access = await assertCanStudy(lesson.courseId, userId, ids);
 
-    // Histórico: "continuar de onde parou"
     await prisma.lessonView.upsert({
       where: { userId_lessonId: { userId, lessonId: id } },
       create: { userId, lessonId: id },
@@ -214,7 +194,6 @@ export async function learnRoutes(app: FastifyInstance) {
     };
   });
 
-  // ===== Concluir / desfazer ==============================================
   const toggleCompletion = async (lessonId: string, userId: string, complete: boolean) => {
     const lesson = await prisma.lesson.findFirst({
       where: { id: lessonId, ...ACTIVE_LESSON, course: VISIBLE },
@@ -231,7 +210,6 @@ export async function learnRoutes(app: FastifyInstance) {
     await assertCanStudy(lesson.courseId, userId, ids);
 
     if (complete) {
-      // Idempotente: concluir 2x não duplica (chave composta)
       await prisma.lessonProgress.upsert({
         where: { userId_lessonId: { userId, lessonId } },
         create: { userId, lessonId },
@@ -257,7 +235,6 @@ export async function learnRoutes(app: FastifyInstance) {
     toggleCompletion(idParams.parse(request.params).id, request.user.sub, false),
   );
 
-  // ===== Dashboard do aluno ===============================================
   app.get("/dashboard", async (request) => {
     const userId = request.user.sub;
     const scope = await loadEnrollmentScope(userId);
@@ -315,7 +292,6 @@ export async function learnRoutes(app: FastifyInstance) {
           next: nextId ? { id: nextId, title: course.lessons.find((c) => c.id === nextId)?.title ?? "" } : null,
         };
       })
-      // Mais recentes primeiro; os ainda não iniciados por último, em ordem alfabética
       .sort(
         (a, b) =>
           (b.lastActivity?.getTime() ?? 0) - (a.lastActivity?.getTime() ?? 0) || a.title.localeCompare(b.title, "pt-BR"),
@@ -325,7 +301,6 @@ export async function learnRoutes(app: FastifyInstance) {
     const inProgress = cards.filter((c) => !c.isCompleted && c.completedLessons > 0);
     const notStarted = cards.filter((c) => !c.isCompleted && c.completedLessons === 0);
 
-    // "Continue de onde parou": só cursos que o aluno pode abrir agora
     const resume = [];
     for (const c of [...inProgress, ...notStarted]) {
       if (resume.length >= 6 || !c.next) continue;
@@ -342,7 +317,6 @@ export async function learnRoutes(app: FastifyInstance) {
       });
     }
 
-    // Progresso das matrículas em módulos e formações
     const moduleProgress = async (moduleId: string) => {
       const evaluated = await evaluateModuleForUser(moduleId, userId);
       return evaluated ? summarize(evaluated.results) : null;

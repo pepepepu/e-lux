@@ -19,7 +19,6 @@ describe("evaluateTrack", () => {
   });
 
   it("exemplo do enunciado: curso 3 já concluído em outro módulo, 1 e 2 pendentes", () => {
-    // Curso A (posição 3) concluído antes; cursos 1 e 2 deste módulo não.
     const result = evaluateTrack(
       [course("c1", 1), course("c2", 1), course("A", 2), course("c4", 1)],
       done("A-1", "A-2"),
@@ -27,11 +26,11 @@ describe("evaluateTrack", () => {
     const [c1, c2, a, c4] = result;
     expect(c1?.status).toBe("AVAILABLE");
     expect(c2?.status).toBe("LOCKED");
-    expect(a?.isCompleted).toBe(true); // conclusão global
+    expect(a?.isCompleted).toBe(true);
     expect(a?.status).toBe("COMPLETED");
-    expect(a?.isUnlocked).toBe(false); // ...mas na sequência deste módulo ainda não chegou
-    expect(a?.isAccessible).toBe(true); // pode revisar
-    expect(c4?.status).toBe("LOCKED"); // e NÃO libera o curso 4
+    expect(a?.isUnlocked).toBe(false);
+    expect(a?.isAccessible).toBe(true);
+    expect(c4?.status).toBe("LOCKED");
   });
 
   it("um buraco no meio trava tudo depois", () => {

@@ -2,16 +2,13 @@ import { forwardRef, useRef, type ButtonHTMLAttributes, type ReactNode } from "r
 import { dur, gsap } from "../lib/motion";
 
 type Props = Omit<ButtonHTMLAttributes<HTMLButtonElement>, "aria-label"> & {
-  /** Texto acessível (vira aria-label e tooltip). Obrigatório: o botão só tem ícone. */
   label: string;
   children: ReactNode;
   glass?: boolean;
   size?: "md" | "sm";
-  /** Estado ligado/desligado (aria-pressed). */
   active?: boolean;
 };
 
-// Botão redondo só com ícone. Micro-interação via GSAP ao pressionar.
 export const IconButton = forwardRef<HTMLButtonElement, Props>(function IconButton(
   { label, children, glass = false, size = "md", active, className = "", onPointerDown, onPointerUp, onPointerLeave, ...rest },
   forwardedRef,

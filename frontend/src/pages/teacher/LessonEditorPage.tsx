@@ -20,7 +20,6 @@ import { NotFoundPage } from "../NotFoundPage";
 type View = "edit" | "split" | "preview";
 const VIEW_KEY = "elux:md-view";
 
-/** /teacher/courses/:courseId/lessons/:lessonId  (lessonId = "new" para criar) */
 export function LessonEditorPage() {
   const { courseId = "", lessonId = "new" } = useParams();
   const course = useQuery(`admin:detail:courses:${courseId}`, () => adminApi.get("courses", courseId));
@@ -124,7 +123,6 @@ function LessonEditor({
   const [view, setView] = useState<View>(() => readStorage(VIEW_KEY, "split"));
   const [busy, setBusy] = useState(false);
   const toast = useToast();
-  // Erro de validação (com lista de campos) aparece no formulário; o resto vira toast
   const [error, setError] = useState<unknown>(null);
   const fileRef = useRef<HTMLInputElement>(null);
 
@@ -137,10 +135,8 @@ function LessonEditor({
   const saved = lesson.data;
   const dirty = isNew ? title.trim() !== "" || content.trim() !== "" : saved !== null && (title !== saved.title || content !== saved.contentMd);
 
-  // Exportar (.md / PDF) pela dock também funciona no editor
   useExportable(title || undefined, content || undefined);
 
-  // Aviso ao sair com alterações não salvas
   useEffect(() => {
     if (!dirty) return;
     const warn = (event: BeforeUnloadEvent) => event.preventDefault();
@@ -198,7 +194,6 @@ function LessonEditor({
     }
   };
 
-  // Ctrl/Cmd+S salva; Tab insere 2 espaços no editor
   const onEditorKey = (event: KeyboardEvent<HTMLTextAreaElement>) => {
     if (event.key === "Tab" && !event.shiftKey) {
       event.preventDefault();

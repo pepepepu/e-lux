@@ -4,7 +4,6 @@ import { useAuth } from "../auth/useAuth";
 import { useTheme } from "../theme/ThemeContext";
 import { navItemsFor } from "./nav";
 
-// Substitui a sidebar no mobile: barra inferior flutuante com vidro.
 export function MobileNav() {
   const { user, logout } = useAuth();
   const { theme, toggleTheme } = useTheme();
