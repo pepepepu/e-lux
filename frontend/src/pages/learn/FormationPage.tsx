@@ -1,0 +1,115 @@
+import { ArrowLeft, GraduationCap, Stack } from "@phosphor-icons/react";
+import { Link, useParams } from "react-router";
+import { learnApi } from "../../api/learn";
+import { CategoryBadges } from "../../components/CategoryBadge";
+import { EnrollButton } from "../../components/EnrollButton";
+import { FormErrors } from "../../components/FormErrors";
+import { LevelShape } from "../../components/LevelShape";
+import { ProgressBar, ProgressRing } from "../../components/Progress";
+import { StaggerList } from "../../components/StaggerList";
+import { useQuery } from "../../hooks/useQuery";
+import { AppShell, useShell } from "../../layout/AppShell";
+import { LoadingState } from "../../components/StateViews";
+
+/** /learn/formations/:id — módulos da formação, na ordem, com progresso. */
+export function FormationPage() {
+  const { id = "" } = useParams();
+  const formation = useQuery(`learn:formation:${id}`, () => learnApi.formation(id));
+  const data = formation.data;
+
+  return (
+    <AppShell
+      initialMobilePane="content"
+      list={
+        data ? (
+          <>
+            <div className="panel-header">
+              <div>
+                <span className="eyebrow">Módulos da formação</span>
+                <h2>{data.title}</h2>
+              </div>
+            </div>
+            <StaggerList animationKey={data.id}>
+              {data.modules.map((m, index) => (
+                <Link key={m.id} to={`/learn/modules/${m.id}`} className="section-card" style={{ textDecoration: "none" }}>
+                  <LevelShape level="module" icon={Stack} size={42} category={m.categories[0]} />
+                  <span style={{ flex: 1, minWidth: 0, display: "grid", gap: 6 }}>
+                    <span className="section-card__title">
+                      {index + 1}. {m.title}
+                    </span>
+                    <ProgressBar value={m.progress.ratio} label={`Progresso em ${m.title}`} />
+                    <span className="section-card__desc">
+                      {m.progress.completedCourses}/{m.progress.totalCourses} cursos concluídos
+                    </span>
+                  </span>
+                </Link>
+              ))}
+            </StaggerList>
+          </>
+        ) : (
+          <LoadingState label="Carregando módulos…" />
+        )
+      }
+    >
+      {formation.error !== null && <FormErrors error={formation.error} />}
+      {data && <FormationOverview data={data} onEnrollmentChange={() => void formation.reload()} />}
+    </AppShell>
+  );
+}
+
+function FormationOverview({
+  data,
+  onEnrollmentChange,
+}: {
+  data: Awaited<ReturnType<typeof learnApi.formation>>;
+  onEnrollmentChange: () => void;
+}) {
+  const { showList } = useShell();
+  const next = data.modules.find((m) => m.progress.ratio < 1);
+  return (
+    <div className="page">
+      <button type="button" className="btn btn--ghost mobile-only" onClick={showList}>
+        <ArrowLeft size={18} /> Módulos
+      </button>
+      <header className="course-header" style={{ margin: 0 }}>
+        <LevelShape level="formation" icon={GraduationCap} size={60} category={data.categories[0]} />
+        <div className="course-header__text">
+          <span className="eyebrow">Formação</span>
+          <h1>{data.title}</h1>
+          <CategoryBadges categories={data.categories} />
+        </div>
+        <ProgressRing value={data.progress.ratio} label="Progresso da formação" />
+      </header>
+      {data.description && <p className="muted">{data.description}</p>}
+      <EnrollButton
+        type="formations"
+        id={data.id}
+        title={data.title}
+        enrollment={data.enrollment}
+        onChange={onEnrollmentChange}
+      />
+      {!data.enrollment.isEnrolled && (
+        <p className="notice" style={{ margin: 0 }}>
+          Ao se matricular na formação, você fica matriculado em todos os módulos e cursos dela.
+        </p>
+      )}
+      <div className="stat-grid">
+        <div className="card">
+          <div className="section-card__title">
+            {data.progress.completedCourses}/{data.progress.totalCourses} cursos
+          </div>
+          <div className="section-card__desc">concluídos (cursos repetidos contam uma vez)</div>
+        </div>
+        <div className="card">
+          <div className="section-card__title">{data.modules.length} módulos</div>
+          <div className="section-card__desc">na ordem sugerida</div>
+        </div>
+      </div>
+      {next && (
+        <Link to={`/learn/modules/${next.id}`} className="btn btn--primary btn--lg">
+          Ir para {next.title}
+        </Link>
+      )}
+    </div>
+  );
+}

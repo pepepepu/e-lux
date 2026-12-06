@@ -1,0 +1,313 @@
+// =====================================================================
+// e-lux — schema.prisma (Prisma ORM 7 + Neon Postgres)
+// ---------------------------------------------------------------------
+// Prisma 7: a URL de conexão NÃO fica aqui. Ela vai em prisma.config.ts
+// (conexão direta/unpooled, usada pelo CLI e pelas migrations) e, em
+// runtime, o PrismaClient usa @prisma/adapter-neon com a URL pooled.
+// =====================================================================
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+// ---------------------------------------------------------------------
+// Enums
+// ---------------------------------------------------------------------
+
+enum Role {
+  STUDENT
+  TEACHER
+}
+
+// ---------------------------------------------------------------------
+// Usuários e autenticação
+// ---------------------------------------------------------------------
+
+model User {
+  id           String   @id @default(uuid()) @db.Uuid
+  name         String
+  email        String   @unique // sempre salvo em lowercase (normalizado no service)
+  passwordHash String   @map("password_hash") // argon2id
+  role         Role     @default(STUDENT)
+  createdAt    DateTime @default(now()) @map("created_at")
+  updatedAt    DateTime @updatedAt @map("updated_at")
+
+  lessonProgress LessonProgress[]
+  lessonViews    LessonView[]
+
+  courseEnrollments    CourseEnrollment[]
+  moduleEnrollments    ModuleEnrollment[]
+  formationEnrollments FormationEnrollment[]
+
+  @@map("users")
+}
+
+// ---------------------------------------------------------------------
+// Categorias (máx. 3 por Formação/Módulo/Curso — validado no back-end)
+// ---------------------------------------------------------------------
+
+model Category {
+  id        String   @id @default(uuid()) @db.Uuid
+  name      String   @unique
+  slug      String   @unique
+  /// Nome de um ícone Phosphor (ex.: "Browser"). Vazio = ícone padrão pelo slug.
+  icon      String?
+  color     String?
+  createdAt DateTime @default(now()) @map("created_at")
+
+  formations FormationCategory[]
+  modules    ModuleCategory[]
+  courses    CourseCategory[]
+
+  @@map("categories")
+}
+
+// ---------------------------------------------------------------------
+// Hierarquia de conteúdo
+// Formação --(N:N ordenado)--> Módulo --(N:N ordenado)--> Curso --(1:N ordenado)--> Aula
+// ---------------------------------------------------------------------
+
+model Formation {
+  id          String   @id @default(uuid()) @db.Uuid
+  title       String
+  slug        String   @unique
+  description String?
+  isPublished Boolean  @default(false) @map("is_published")
+  // Arquivado: some para os alunos, mas continua no banco (reversível)
+  isArchived  Boolean  @default(false) @map("is_archived")
+  createdAt   DateTime @default(now()) @map("created_at")
+  updatedAt   DateTime @updatedAt @map("updated_at")
+
+  modules     FormationModule[]
+  categories  FormationCategory[]
+  enrollments FormationEnrollment[]
+
+  @@index([isPublished, isArchived])
+  @@map("formations")
+}
+
+model Module {
+  id          String   @id @default(uuid()) @db.Uuid
+  title       String
+  slug        String   @unique
+  description String?
+  isPublished Boolean  @default(false) @map("is_published")
+  // Arquivado: some para os alunos, mas continua no banco (reversível)
+  isArchived  Boolean  @default(false) @map("is_archived")
+  createdAt   DateTime @default(now()) @map("created_at")
+  updatedAt   DateTime @updatedAt @map("updated_at")
+
+  formations  FormationModule[]
+  courses     ModuleCourse[]
+  categories  ModuleCategory[]
+  enrollments ModuleEnrollment[]
+
+  @@index([isPublished, isArchived])
+  @@map("modules")
+}
+
+model Course {
+  id          String   @id @default(uuid()) @db.Uuid
+  title       String
+  slug        String   @unique
+  description String?
+  isPublished Boolean  @default(false) @map("is_published")
+  // Arquivado: some para os alunos, mas continua no banco (reversível)
+  isArchived  Boolean  @default(false) @map("is_archived")
+  createdAt   DateTime @default(now()) @map("created_at")
+  updatedAt   DateTime @updatedAt @map("updated_at")
+
+  lessons     Lesson[]
+  modules     ModuleCourse[]
+  categories  CourseCategory[]
+  enrollments CourseEnrollment[]
+
+  @@index([isPublished, isArchived])
+  @@map("courses")
+}
+
+model Lesson {
+  id         String   @id @default(uuid()) @db.Uuid
+  courseId   String   @map("course_id") @db.Uuid
+  title      String
+  slug       String
+  contentMd  String   @map("content_md") @db.Text // Markdown bruto (texto puro)
+  orderIndex Int      @map("order_index")
+  isArchived Boolean  @default(false) @map("is_archived")
+  createdAt  DateTime @default(now()) @map("created_at")
+  updatedAt  DateTime @updatedAt @map("updated_at")
+
+  course   Course            @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  progress LessonProgress[]
+  views    LessonView[]
+
+  @@unique([courseId, orderIndex])
+  @@unique([courseId, slug])
+  @@index([courseId])
+  @@map("lessons")
+}
+
+// ---------------------------------------------------------------------
+// Tabelas pivô ordenadas (cada vínculo tem seu próprio order_index)
+// ---------------------------------------------------------------------
+
+model FormationModule {
+  formationId String @map("formation_id") @db.Uuid
+  moduleId    String @map("module_id") @db.Uuid
+  orderIndex  Int    @map("order_index")
+
+  formation Formation @relation(fields: [formationId], references: [id], onDelete: Cascade)
+  module    Module    @relation(fields: [moduleId], references: [id], onDelete: Cascade)
+
+  @@id([formationId, moduleId]) // um módulo aparece no máx. 1x por formação
+  @@unique([formationId, orderIndex]) // sem posições duplicadas
+  @@index([moduleId])
+  @@map("formation_modules")
+}
+
+model ModuleCourse {
+  moduleId   String @map("module_id") @db.Uuid
+  courseId   String @map("course_id") @db.Uuid
+  orderIndex Int    @map("order_index")
+
+  module Module @relation(fields: [moduleId], references: [id], onDelete: Cascade)
+  course Course @relation(fields: [courseId], references: [id], onDelete: Cascade)
+
+  @@id([moduleId, courseId]) // um curso aparece no máx. 1x por módulo
+  @@unique([moduleId, orderIndex])
+  @@index([courseId]) // "em quais módulos este curso está?"
+  @@map("module_courses")
+}
+
+// ---------------------------------------------------------------------
+// Pivôs de categoria
+// ---------------------------------------------------------------------
+
+model FormationCategory {
+  formationId String @map("formation_id") @db.Uuid
+  categoryId  String @map("category_id") @db.Uuid
+  /// Ordem em que o professor escolheu (a 1ª define o ícone principal)
+  orderIndex  Int    @default(0) @map("order_index")
+
+  formation Formation @relation(fields: [formationId], references: [id], onDelete: Cascade)
+  category  Category  @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+
+  @@id([formationId, categoryId])
+  @@index([categoryId])
+  @@map("formation_categories")
+}
+
+model ModuleCategory {
+  moduleId   String @map("module_id") @db.Uuid
+  categoryId String @map("category_id") @db.Uuid
+  /// Ordem em que o professor escolheu (a 1ª define o ícone principal)
+  orderIndex Int    @default(0) @map("order_index")
+
+  module   Module   @relation(fields: [moduleId], references: [id], onDelete: Cascade)
+  category Category @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+
+  @@id([moduleId, categoryId])
+  @@index([categoryId])
+  @@map("module_categories")
+}
+
+model CourseCategory {
+  courseId   String @map("course_id") @db.Uuid
+  categoryId String @map("category_id") @db.Uuid
+  /// Ordem em que o professor escolheu (a 1ª define o ícone principal)
+  orderIndex Int    @default(0) @map("order_index")
+
+  course   Course   @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  category Category @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+
+  @@id([courseId, categoryId])
+  @@index([categoryId])
+  @@map("course_categories")
+}
+
+// ---------------------------------------------------------------------
+// Progresso
+// ---------------------------------------------------------------------
+
+// Fonte única da verdade: conclusão é por (usuário, aula).
+// Conclusão de curso/módulo/formação é DERIVADA, nunca armazenada.
+model LessonProgress {
+  userId      String   @map("user_id") @db.Uuid
+  lessonId   String   @map("lesson_id") @db.Uuid
+  completedAt DateTime @default(now()) @map("completed_at")
+
+  user    User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  lesson Lesson @relation(fields: [lessonId], references: [id], onDelete: Cascade)
+
+  @@id([userId, lessonId]) // idempotente: concluir 2x não duplica
+  @@index([userId, completedAt]) // histórico ordenado por data
+  @@map("lesson_progress")
+}
+
+// Histórico de estudo ("o que já foi estudado" / "continuar de onde parou").
+// Separado de LessonProgress: abrir uma aula ≠ concluí-la.
+model LessonView {
+  userId       String   @map("user_id") @db.Uuid
+  lessonId    String   @map("lesson_id") @db.Uuid
+  firstViewed  DateTime @default(now()) @map("first_viewed_at")
+  lastViewedAt DateTime @default(now()) @map("last_viewed_at")
+
+  user    User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  lesson Lesson @relation(fields: [lessonId], references: [id], onDelete: Cascade)
+
+  @@id([userId, lessonId])
+  @@index([userId, lastViewedAt])
+  @@map("lesson_views")
+}
+
+// ---------------------------------------------------------------------
+// Matrículas — o aluno escolhe o que estudar ("Matricule-se").
+// A matrícula vale para baixo na hierarquia:
+//   Formação → seus módulos → seus cursos;  Módulo → seus cursos.
+// Só quem está matriculado (direta ou indiretamente) estuda e salva progresso.
+// Cancelar a matrícula NÃO apaga o progresso (fica em lesson_progress).
+// ---------------------------------------------------------------------
+
+model CourseEnrollment {
+  userId    String   @map("user_id") @db.Uuid
+  courseId  String   @map("course_id") @db.Uuid
+  createdAt DateTime @default(now()) @map("created_at")
+
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  course Course @relation(fields: [courseId], references: [id], onDelete: Cascade)
+
+  @@id([userId, courseId])
+  @@index([courseId])
+  @@map("course_enrollments")
+}
+
+model ModuleEnrollment {
+  userId    String   @map("user_id") @db.Uuid
+  moduleId  String   @map("module_id") @db.Uuid
+  createdAt DateTime @default(now()) @map("created_at")
+
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  module Module @relation(fields: [moduleId], references: [id], onDelete: Cascade)
+
+  @@id([userId, moduleId])
+  @@index([moduleId])
+  @@map("module_enrollments")
+}
+
+model FormationEnrollment {
+  userId      String   @map("user_id") @db.Uuid
+  formationId String   @map("formation_id") @db.Uuid
+  createdAt   DateTime @default(now()) @map("created_at")
+
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  formation Formation @relation(fields: [formationId], references: [id], onDelete: Cascade)
+
+  @@id([userId, formationId])
+  @@index([formationId])
+  @@map("formation_enrollments")
+}

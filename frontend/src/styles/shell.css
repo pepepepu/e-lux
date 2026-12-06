@@ -1,0 +1,718 @@
+/* =====================================================================
+   AppShell: 3 painéis em 100dvh (sidebar · lista/trilha · conteúdo)
+   As larguras da sidebar e da lista são animadas via GSAP no desktop.
+   ===================================================================== */
+
+.shell {
+  position: relative;
+  display: flex;
+  height: 100dvh;
+  overflow: hidden;
+  background: var(--bg);
+}
+
+/* ---- Sidebar ----------------------------------------------------------- */
+.shell__sidebar {
+  flex: 0 0 auto;
+  width: var(--sidebar-w);
+  height: 100%;
+  overflow: hidden;
+}
+.shell__sidebar-inner {
+  width: var(--sidebar-w);
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  padding: 22px 14px 16px;
+}
+
+.sidebar__logo {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 4px 10px 22px;
+  font-family: var(--font-heading);
+  font-weight: 700;
+  font-size: 1.35rem;
+  letter-spacing: -0.03em;
+  text-decoration: none;
+}
+.sidebar__logo-mark {
+  width: 30px;
+  height: 30px;
+  border-radius: 10px;
+  display: grid;
+  place-items: center;
+  background: var(--brand);
+  color: var(--brand-ink);
+}
+
+.sidebar__nav {
+  position: relative;
+  display: grid;
+  gap: 4px;
+}
+/* Fundo do item ativo: desliza entre os itens (GSAP, ver Sidebar.tsx) */
+.sidebar__indicator {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 42px;
+  visibility: hidden;
+  border-radius: var(--radius-full);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow-sm);
+  pointer-events: none;
+}
+.sidebar__link {
+  position: relative; /* acima do indicador */
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 42px;
+  padding: 0 14px;
+  border-radius: var(--radius-full);
+  color: var(--text-muted);
+  text-decoration: none;
+  font-family: var(--font-heading);
+  font-weight: 600;
+  font-size: 0.94rem;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+.sidebar__link:hover {
+  background: var(--accent-soft);
+  color: var(--text);
+}
+.sidebar__link.is-active {
+  color: var(--text);
+}
+.sidebar__link.is-active:hover {
+  background: transparent;
+}
+
+.sidebar__profile {
+  margin-top: auto;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 10px 10px 12px;
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  border: 1px solid var(--border);
+}
+.avatar {
+  width: 36px;
+  height: 36px;
+  flex: 0 0 auto;
+  border-radius: var(--radius-full);
+  display: grid;
+  place-items: center;
+  font-family: var(--font-heading);
+  font-weight: 700;
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+.sidebar__profile-text {
+  min-width: 0;
+  flex: 1;
+  line-height: 1.25;
+}
+.sidebar__profile-name {
+  font-family: var(--font-heading);
+  font-weight: 600;
+  font-size: 0.9rem;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.sidebar__profile-role {
+  font-size: 0.78rem;
+  color: var(--text-subtle);
+}
+
+/* ---- Coluna central (trilha / lista) ------------------------------------ */
+.shell__list {
+  flex: 0 0 auto;
+  width: var(--list-w);
+  height: 100%;
+  overflow: hidden;
+  padding-block: 12px;
+}
+.shell__list-inner {
+  width: var(--list-w);
+  height: 100%;
+  padding: 22px 16px 24px;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-xl);
+}
+
+/* ---- Painel principal --------------------------------------------------- */
+.shell__main {
+  position: relative;
+  flex: 1 1 auto;
+  min-width: 0;
+  height: 100%;
+  display: flex;
+}
+.shell__main-scroll {
+  flex: 1;
+  height: 100%;
+  padding: 76px clamp(20px, 4vw, 64px) 128px;
+}
+
+/* Rodapé fixo do painel de conteúdo (ações do editor): fica no fundo,
+   alinhado à direita, sem fundo próprio e fora da área de rolagem. */
+.shell__footer-slot {
+  position: absolute;
+  right: clamp(20px, 4vw, 64px);
+  bottom: 24px;
+  z-index: 30;
+  pointer-events: none;
+}
+.shell__footer-slot:empty {
+  display: none;
+}
+
+/* Botões flutuantes que recolhem/restauram os painéis */
+.shell__toggles {
+  position: absolute;
+  top: 18px;
+  left: 18px;
+  z-index: 20;
+  display: flex;
+  gap: 8px;
+}
+
+/* ---- Cabeçalhos dos painéis -------------------------------------------- */
+.panel-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 18px;
+}
+.panel-header h2 {
+  font-size: 1.3rem;
+}
+.panel-header p {
+  font-size: 0.9rem;
+  color: var(--text-muted);
+  margin-top: 4px;
+}
+
+.stack {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+}
+
+/* ---- Dock flutuante de modos ------------------------------------------- */
+.dock {
+  position: fixed;
+  left: 50%;
+  bottom: 18px;
+  translate: -50% 0;
+  z-index: 40;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 6px;
+  border-radius: var(--radius-full);
+}
+.dock__divider {
+  width: 1px;
+  height: 22px;
+  margin-inline: 4px;
+  background: var(--border-strong);
+}
+.dock__export {
+  position: relative;
+}
+.dock__menu {
+  position: absolute;
+  bottom: calc(100% + 10px);
+  left: 50%;
+  translate: -50% 0;
+  min-width: 210px;
+  padding: 6px;
+  border-radius: var(--radius-lg);
+  display: grid;
+  gap: 2px;
+}
+.dock__menu button {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 14px;
+  border: 0;
+  border-radius: var(--radius-full);
+  background: transparent;
+  text-align: left;
+  font-family: var(--font-heading);
+  font-weight: 600;
+  font-size: 0.9rem;
+}
+.dock__menu button:hover {
+  background: var(--accent-soft);
+}
+
+/* ---- Pomodoro ----------------------------------------------------------- */
+.pomodoro {
+  position: fixed;
+  right: 20px;
+  bottom: 84px;
+  z-index: 45;
+  width: 264px;
+  padding: 16px;
+  border-radius: var(--radius-xl);
+}
+.pomodoro__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.pomodoro__phase {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.pomodoro__dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--accent);
+}
+.pomodoro[data-phase="break"] .pomodoro__dot {
+  background: var(--success-solid);
+}
+.pomodoro__time {
+  font-family: var(--font-mono);
+  font-size: 2.6rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+  letter-spacing: -0.02em;
+  margin: 8px 0 10px;
+}
+.pomodoro__controls {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+}
+.pomodoro__notice {
+  margin-top: 12px;
+  padding: 10px 12px;
+  border-radius: var(--radius-md);
+  background: var(--success-soft);
+  color: var(--success);
+  font-size: 0.88rem;
+  text-align: center;
+}
+.pomodoro__settings {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-top: 12px;
+}
+.pomodoro__settings .input {
+  min-height: 38px;
+  padding: 0 14px;
+}
+
+/* ---- Navegação inferior (mobile) --------------------------------------- */
+.mobile-nav {
+  display: none;
+}
+
+/* =====================================================================
+   Mobile: app nativo em 100dvh, painéis alternados
+   ===================================================================== */
+@media (max-width: 899px) {
+  .shell__sidebar,
+  .shell__toggles {
+    display: none;
+  }
+
+  .shell__list {
+    width: 100% !important;
+    padding: 0;
+  }
+  .shell__list-inner {
+    width: 100%;
+    border: 0;
+    border-radius: 0;
+    padding: 72px 16px 120px;
+  }
+
+  /* Só um painel por vez */
+  .shell[data-pane="content"] .shell__list {
+    display: none;
+  }
+  .shell[data-pane="list"][data-has-list="true"] .shell__main {
+    display: none;
+  }
+
+  .shell__main-scroll {
+    padding: 72px 18px 128px;
+  }
+  .shell__footer-slot {
+    right: 18px;
+    bottom: 84px; /* acima da barra de navegação inferior */
+  }
+
+  .dock {
+    left: auto;
+    right: 12px;
+    top: 12px;
+    bottom: auto;
+    translate: none;
+    padding: 4px;
+  }
+  .dock .icon-btn {
+    width: 36px;
+    height: 36px;
+  }
+  .dock__menu {
+    top: calc(100% + 8px);
+    bottom: auto;
+    left: auto;
+    right: 0;
+    translate: none;
+  }
+
+  .pomodoro {
+    left: 12px;
+    right: 12px;
+    width: auto;
+    bottom: 92px;
+  }
+
+  .mobile-nav {
+    position: fixed;
+    left: 50%;
+    bottom: 14px;
+    translate: -50% 0;
+    z-index: 40;
+    display: flex;
+    gap: 4px;
+    padding: 6px;
+    border-radius: var(--radius-full);
+  }
+  .mobile-nav a,
+  .mobile-nav button {
+    width: 48px;
+    height: 44px;
+    display: grid;
+    place-items: center;
+    border-radius: var(--radius-full);
+    border: 0;
+    background: transparent;
+    color: var(--text-muted);
+  }
+  .mobile-nav .is-active {
+    background: var(--surface);
+    color: var(--text);
+    box-shadow: var(--shadow-sm);
+  }
+}
+
+.pomodoro__actions {
+  display: flex;
+  gap: 2px;
+}
+
+/* Perfil com ícone de papel */
+.sidebar__profile .role-icon {
+  width: 38px;
+  height: 38px;
+}
+
+/* Busca na sidebar */
+.sidebar-search {
+  position: relative;
+  margin: 0 2px 14px;
+}
+.sidebar-search__icon {
+  position: absolute;
+  left: 14px;
+  top: 50%;
+  translate: 0 -50%;
+  color: var(--text-subtle);
+  pointer-events: none;
+}
+.sidebar-search__input {
+  min-height: 42px;
+  padding: 0 40px 0 40px;
+  font-size: 0.92rem;
+}
+.sidebar-search__kbd {
+  position: absolute;
+  right: 12px;
+  top: 50%;
+  translate: 0 -50%;
+  min-width: 20px;
+  padding: 1px 6px;
+  border-radius: 6px;
+  border: 1px solid var(--border-strong);
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  color: var(--text-subtle);
+  text-align: center;
+  pointer-events: none;
+}
+.sidebar-search__input:focus + .sidebar-search__kbd {
+  opacity: 0;
+}
+
+/* Barra inferior com mais itens: rola na horizontal se faltar espaço */
+@media (max-width: 899px) {
+  .mobile-nav {
+    max-width: calc(100vw - 24px);
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .mobile-nav a,
+  .mobile-nav button {
+    flex: 0 0 auto;
+    width: 46px;
+  }
+}
+
+/* ---- Toasts ------------------------------------------------------------ */
+.toast-viewport {
+  position: fixed;
+  top: 16px;
+  right: 16px;
+  z-index: 100;
+  width: min(380px, calc(100vw - 32px));
+  display: grid;
+  gap: 10px;
+  pointer-events: none;
+}
+.toast {
+  pointer-events: auto;
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 12px 8px 12px 14px;
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+}
+.toast__icon {
+  flex: 0 0 auto;
+  margin-top: 1px;
+  color: var(--accent);
+}
+.toast[data-kind="success"] .toast__icon {
+  color: var(--success-solid);
+}
+.toast[data-kind="error"] .toast__icon {
+  color: var(--danger);
+}
+.toast[data-kind="error"] {
+  border-color: color-mix(in srgb, var(--danger) 35%, transparent);
+}
+.toast__text {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  gap: 2px;
+  padding-top: 2px;
+  font-size: 0.92rem;
+  line-height: 1.4;
+}
+.toast__text strong {
+  font-family: var(--font-heading);
+  font-weight: 600;
+}
+.toast__text span {
+  color: var(--text-muted);
+  font-size: 0.86rem;
+}
+
+@media (max-width: 899px) {
+  /* No mobile a dock fica no topo à direita: toasts descem um pouco e centralizam */
+  .toast-viewport {
+    top: 60px;
+    right: 50%;
+    translate: 50% 0;
+  }
+}
+
+/* Coluna com cabeçalho fixo: só o corpo da lista rola */
+.shell__list-inner--fixed {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  padding-bottom: 0;
+}
+.list-pane {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+.list-pane__head {
+  flex: 0 0 auto;
+  display: grid;
+  gap: 12px;
+  padding-bottom: 14px;
+}
+.list-pane__body {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  margin-inline: -16px;
+  padding: 2px 16px 24px;
+}
+.list-pane__body .state-fill {
+  min-height: 0;
+}
+.list-pane__title-row {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+.list-pane__title-row h2 {
+  font-size: 1.3rem;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.count-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 26px;
+  height: 22px;
+  padding: 0 8px;
+  border-radius: var(--radius-full);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  font-family: var(--font-heading);
+  font-size: 0.76rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-muted);
+}
+
+/* Seletor segmentado: colunas iguais + indicador deslizante */
+.segmented-tabs {
+  position: relative;
+  display: grid;
+  padding: 3px;
+  border-radius: var(--radius-full);
+  background: var(--surface-sunken);
+}
+.segmented-tabs__indicator {
+  position: absolute;
+  top: 3px;
+  bottom: 3px;
+  left: 0;
+  width: 0;
+  border-radius: var(--radius-full);
+  background: var(--surface);
+  box-shadow: var(--shadow-sm);
+}
+.segmented-tabs__item {
+  position: relative;
+  min-width: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  padding: 7px 4px;
+  border: 0;
+  border-radius: var(--radius-full);
+  background: transparent;
+  color: var(--text-muted);
+  font-family: var(--font-heading);
+  font-weight: 600;
+  font-size: 0.8rem;
+  transition: color 0.2s ease;
+}
+.segmented-tabs__item[aria-selected="true"] {
+  color: var(--text);
+}
+.segmented-tabs__label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.segmented-tabs__count {
+  flex: 0 0 auto;
+  font-size: 0.7rem;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-subtle);
+}
+.segmented-tabs__item[aria-selected="true"] .segmented-tabs__count {
+  color: var(--accent);
+}
+@media (max-width: 899px) {
+  .list-pane__body {
+    padding-bottom: 112px; /* acima da barra de navegação inferior */
+  }
+}
+
+/* Botão de tema na navegação (acima do perfil) */
+.sidebar__theme {
+  margin-top: auto;
+  margin-bottom: 8px;
+  width: 100%;
+  border: 1px solid transparent;
+  background: transparent;
+  text-align: left;
+}
+.sidebar__theme + .sidebar__profile {
+  margin-top: 0;
+}
+
+/* ---- Pomodoro: arrastável e compacto ------------------------------------ */
+.pomodoro {
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.pomodoro[data-dragging] {
+  cursor: grabbing;
+  box-shadow: var(--shadow-md), var(--glass-shadow);
+}
+.pomodoro button,
+.pomodoro input {
+  cursor: pointer;
+}
+.pomodoro input {
+  cursor: text;
+  user-select: text;
+}
+.pomodoro__grip {
+  color: var(--text-subtle);
+  flex: 0 0 auto;
+}
+.pomodoro[data-compact] {
+  width: auto;
+  padding: 6px 6px 6px 10px;
+  border-radius: var(--radius-full);
+}
+.pomodoro__compact {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.pomodoro__time--compact {
+  margin: 0 2px 0 0;
+  font-size: 1.05rem;
+}
+@media (max-width: 899px) {
+  /* No mobile o compacto não ocupa a largura toda */
+  .pomodoro[data-compact] {
+    left: auto;
+    right: 12px;
+  }
+}

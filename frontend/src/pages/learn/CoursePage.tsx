@@ -1,0 +1,325 @@
+import { ArrowLeft, ArrowRight, BookOpenText, CheckCircle, Circle, Lock } from "@phosphor-icons/react";
+import { useEffect, useState } from "react";
+import { Link, Navigate, NavLink, useNavigate, useParams, useSearchParams } from "react-router";
+import { learnApi, type LearnLesson, type LearnCourse } from "../../api/learn";
+import { CategoryBadges } from "../../components/CategoryBadge";
+import { EnrollButton } from "../../components/EnrollButton";
+import { FormErrors } from "../../components/FormErrors";
+import { LevelShape } from "../../components/LevelShape";
+import { MarkdownRenderer } from "../../components/MarkdownRenderer";
+import { ProgressBar, ProgressRing } from "../../components/Progress";
+import { useQuery } from "../../hooks/useQuery";
+import { AppShell, useShell } from "../../layout/AppShell";
+import { useExportable } from "../../layout/ExportContext";
+import { useToast } from "../../toast/ToastContext";
+import { isValidationError } from "../../api/client";
+import { LoadingState } from "../../components/StateViews";
+import { invalidateQueries } from "../../lib/queryCache";
+
+/**
+ * /learn/courses/:courseId            → abre a próxima aula pendente
+ * /learn/courses/:courseId/:lessonId → leitura da aula
+ */
+export function CoursePage() {
+  const { courseId = "", lessonId } = useParams();
+  const [params] = useSearchParams();
+  const fromModule = params.get("from");
+  const course = useQuery(`learn:course:${courseId}`, () => learnApi.course(courseId));
+  const data = course.data;
+
+  // Sem aula na URL: vai direto para o próximo pendente (ou o primeiro)
+  if (data && data.isAccessible && !lessonId) {
+    const target = data.nextLessonId ?? data.lessons[0]?.id;
+    if (target) {
+      return <Navigate to={`/learn/courses/${courseId}/${target}${fromModule ? `?from=${fromModule}` : ""}`} replace />;
+    }
+  }
+
+  return (
+    <AppShell
+      initialMobilePane="content"
+      list={data ? <LessonColumn course={data} selectedId={lessonId} fromModule={fromModule} /> : <LoadingState label="Carregando aulas…" />}
+    >
+      {course.error !== null && <FormErrors error={course.error} />}
+      {data && !data.enrollment.isEnrolled && (
+        <CourseLanding course={data} onEnrollmentChange={() => void course.reload()} />
+      )}
+      {data && data.enrollment.isEnrolled && !data.isAccessible && (
+        <LockedCourse course={data} onEnrollmentChange={() => void course.reload()} />
+      )}
+      {data && data.isAccessible && data.lessons.length === 0 && (
+        <p className="muted">Este curso ainda não tem aulas.</p>
+      )}
+      {data && data.isAccessible && lessonId && (
+        <LessonReader
+          key={lessonId}
+          lessonId={lessonId}
+          fromModule={fromModule}
+          onProgress={() => void course.reload()}
+        />
+      )}
+    </AppShell>
+  );
+}
+
+function LessonColumn({
+  course,
+  selectedId,
+  fromModule,
+}: {
+  course: LearnCourse;
+  selectedId?: string;
+  fromModule: string | null;
+}) {
+  const { showContent } = useShell();
+  const ratio = course.totalLessons ? course.completedLessons / course.totalLessons : 0;
+  const query = fromModule ? `?from=${fromModule}` : "";
+  const backModule = course.modules.find((m) => m.module.id === fromModule) ?? course.modules[0];
+
+  return (
+    <>
+      <div className="panel-header">
+        <div>
+          {backModule && (
+            <Link to={`/learn/modules/${backModule.module.id}`} className="back-link">
+              <ArrowLeft size={16} /> {backModule.module.title}
+            </Link>
+          )}
+          <h2>{course.title}</h2>
+        </div>
+      </div>
+
+      <div className="card stack" style={{ marginBottom: 16 }}>
+        <div className="course-card__meta">
+          <span>{course.isCompleted ? "Curso concluído" : "Progresso do curso"}</span>
+          <span className="pill">
+            {course.completedLessons}/{course.totalLessons}
+          </span>
+        </div>
+        <ProgressBar value={ratio} label="Progresso do curso" />
+      </div>
+
+      <ol className="lesson-list">
+        {course.lessons.map((c) => (
+          <li key={c.id}>
+            {course.isAccessible ? (
+              <NavLink
+                to={`/learn/courses/${course.id}/${c.id}${query}`}
+                className="lesson-list__item"
+                aria-current={c.id === selectedId ? "page" : undefined}
+                data-done={c.isCompleted}
+                onClick={showContent}
+              >
+                {c.isCompleted ? <CheckCircle size={20} weight="fill" /> : <Circle size={20} />}
+                <span>
+                  {c.position}. {c.title}
+                </span>
+              </NavLink>
+            ) : (
+              <span className="lesson-list__item" aria-disabled="true">
+                <Lock size={18} weight="duotone" />
+                <span>
+                  {c.position}. {c.title}
+                </span>
+              </span>
+            )}
+          </li>
+        ))}
+      </ol>
+    </>
+  );
+}
+
+/** Apresentação do curso para quem ainda não se matriculou. */
+function CourseLanding({ course, onEnrollmentChange }: { course: LearnCourse; onEnrollmentChange: () => void }) {
+  return (
+    <div className="page">
+      <header className="course-header" style={{ margin: 0 }}>
+        <LevelShape level="course" icon={BookOpenText} size={56} category={course.categories[0]} />
+        <div className="course-header__text">
+          <span className="eyebrow">Curso · {course.totalLessons} {course.totalLessons === 1 ? "aula" : "aulas"}</span>
+          <h1>{course.title}</h1>
+          <CategoryBadges categories={course.categories} />
+        </div>
+      </header>
+      {course.description && <p className="muted">{course.description}</p>}
+
+      <EnrollButton
+        type="courses"
+        id={course.id}
+        title={course.title}
+        enrollment={course.enrollment}
+        onChange={onEnrollmentChange}
+      />
+
+      {course.completedLessons > 0 && (
+        <p className="notice" style={{ margin: 0 }}>
+          Você já tem {course.completedLessons} de {course.totalLessons} aulas concluídas aqui. Ao se matricular de
+          novo, continua de onde parou.
+        </p>
+      )}
+
+      {course.modules.length > 0 && (
+        <section className="card stack">
+          <h2 style={{ fontSize: "1.05rem" }}>Este curso faz parte de</h2>
+          <p className="muted">Matricular-se no módulo inteiro também libera este curso, na ordem da trilha.</p>
+          <ul className="steps">
+            {course.modules.map((m) => (
+              <li key={m.module.id}>
+                <Link to={`/learn/modules/${m.module.id}`}>{m.module.title}</Link> (curso {m.position})
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+    </div>
+  );
+}
+
+function LockedCourse({ course, onEnrollmentChange }: { course: LearnCourse; onEnrollmentChange: () => void }) {
+  return (
+    <div className="page">
+      <div className="empty card">
+        <LevelShape level="course" icon={Lock} size={64} />
+        <h2>{course.title} ainda está bloqueado</h2>
+        <p className="muted">
+          Você está matriculado, mas este curso segue a ordem da trilha: conclua os cursos anteriores em um dos
+          módulos abaixo para desbloquear.
+        </p>
+        <EnrollButton
+          type="courses"
+          id={course.id}
+          title={course.title}
+          enrollment={course.enrollment}
+          onChange={onEnrollmentChange}
+        />
+      </div>
+      {course.modules.map((m) => (
+        <section key={m.module.id} className="card stack">
+          <h3>
+            Em <Link to={`/learn/modules/${m.module.id}`}>{m.module.title}</Link> (posição {m.position})
+          </h3>
+          <ul className="steps">
+            {m.missing.map((missing) => (
+              <li key={missing.id}>
+                Concluir <Link to={`/learn/courses/${missing.id}`}>{missing.title}</Link>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ))}
+    </div>
+  );
+}
+
+function LessonReader({
+  lessonId,
+  fromModule,
+  onProgress,
+}: {
+  lessonId: string;
+  fromModule: string | null;
+  onProgress: () => void;
+}) {
+  const navigate = useNavigate();
+  const { showList } = useShell();
+  const lesson = useQuery(`learn:lesson:${lessonId}`, () => learnApi.lesson(lessonId), {
+    // Abrir a aula registra a visita: o "continue de onde parou" muda
+    onFetched: () => invalidateQueries("learn:dashboard"),
+  });
+  const [data, setData] = useState<LearnLesson | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<unknown>(null);
+  const toast = useToast();
+
+  useEffect(() => setData(lesson.data), [lesson.data]);
+  useExportable(data?.title, data?.contentMd);
+
+  if (lesson.error !== null) return <FormErrors error={lesson.error} />;
+  if (!data) return <LoadingState label="Abrindo a aula…" />;
+
+  const query = fromModule ? `?from=${fromModule}` : "";
+  const go = (id: string) => navigate(`/learn/courses/${data.course.id}/${id}${query}`);
+
+  const toggle = async (andGoNext: boolean) => {
+    setBusy(true);
+    setError(null);
+    try {
+      const result = data.isCompleted ? await learnApi.uncomplete(data.id) : await learnApi.complete(data.id);
+      const next = { ...data, isCompleted: result.isCompleted };
+      setData(next);
+      lesson.setData(next); // mantém o cache da aula em dia
+      onProgress();
+      if (!result.isCompleted) {
+        toast.info("Aula marcada como não concluída");
+      } else if (result.course.isCompleted && !result.nextLessonId) {
+        toast.success(`Curso concluído: ${data.course.title}`, {
+          description: "Volte à trilha do módulo para ver o que foi desbloqueado.",
+          duration: 7000,
+        });
+      } else {
+        toast.success("Aula concluída", { description: `${result.course.completedLessons}/${result.course.totalLessons} no curso` });
+      }
+      if (andGoNext && result.isCompleted && data.nextId) go(data.nextId);
+    } catch (err) {
+      toast.error(err);
+      setError(isValidationError(err) ? err : null);
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  return (
+    <>
+      <button type="button" className="btn btn--ghost mobile-only no-print" onClick={showList} style={{ marginBottom: 12 }}>
+        <ArrowLeft size={18} /> Aulas
+      </button>
+
+      <header className="course-header no-print">
+        <LevelShape level="course" icon={BookOpenText} size={44} />
+        <div className="course-header__text">
+          <span className="eyebrow">
+            {data.course.title} · {data.position} de {data.total}
+          </span>
+        </div>
+        <ProgressRing value={data.position / data.total} size={56} stroke={6} label="Posição no curso" />
+      </header>
+
+      <MarkdownRenderer markdown={data.contentMd} />
+
+      <FormErrors error={error} />
+
+      <footer className="lesson-footer no-print">
+        <button type="button" className="btn btn--ghost" disabled={!data.prevId} onClick={() => data.prevId && go(data.prevId)}>
+          <ArrowLeft size={18} /> Anterior
+        </button>
+
+        <div className="lesson-footer__main">
+          {data.isCompleted ? (
+            <button type="button" className="btn" onClick={() => void toggle(false)} disabled={busy}>
+              <CheckCircle size={18} weight="fill" color="var(--success-solid)" /> Concluída · desfazer
+            </button>
+          ) : (
+            <button type="button" className="btn btn--success" onClick={() => void toggle(true)} disabled={busy}>
+              <CheckCircle size={18} /> {data.nextId ? "Concluir e avançar" : "Concluir curso"}
+            </button>
+          )}
+        </div>
+
+        <button type="button" className="btn btn--ghost" disabled={!data.nextId} onClick={() => data.nextId && go(data.nextId)}>
+          Próximo <ArrowRight size={18} />
+        </button>
+      </footer>
+
+      {data.isCompleted && !data.nextId && <LastLessonHint />}
+    </>
+  );
+}
+
+function LastLessonHint() {
+  return (
+    <p className="notice no-print" style={{ marginTop: 20 }}>
+      Última aula do curso. Volte à trilha do módulo para ver o que desbloqueou.
+    </p>
+  );
+}

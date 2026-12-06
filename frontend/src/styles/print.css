@@ -1,0 +1,156 @@
+/* =====================================================================
+   Modo de impressão / "Salvar como PDF"
+   Esconde toda a UI e imprime só o conteúdo, em preto e branco,
+   com pouco uso de tinta e quebras de página limpas.
+   ===================================================================== */
+
+.print-only {
+  display: none;
+}
+
+@media print {
+  @page {
+    margin: 18mm 16mm;
+  }
+
+  :root,
+  [data-theme="dark"] {
+    color-scheme: light;
+    /* Impressão: papel faz o "branco"; texto em grafite (#1A1D21), nunca #000 */
+    --bg: transparent;
+    --surface: transparent;
+    --panel: transparent;
+    --text: #1a1d21;
+    --text-muted: #333;
+    --text-subtle: #555;
+    --border: #bbb;
+    --border-strong: #999;
+    --code-bg: transparent;
+    --code-text: #1a1d21;
+    --accent: #1a1d21;
+    --accent-soft: transparent;
+    --accent-border: #999;
+  }
+
+  html,
+  body,
+  #root {
+    height: auto !important;
+    overflow: visible !important;
+    background: transparent !important;
+    color: #1a1d21 !important;
+  }
+
+  /* Toda a UI some */
+  .no-print,
+  .shell__sidebar,
+  .shell__list,
+  .shell__toggles,
+  .dock,
+  .pomodoro,
+  .mobile-nav {
+    display: none !important;
+  }
+
+  .print-only {
+    display: block !important;
+  }
+
+  .shell,
+  .shell__main,
+  .shell__main-scroll {
+    display: block !important;
+    height: auto !important;
+    overflow: visible !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    background: none !important;
+  }
+
+  *,
+  *::before,
+  *::after {
+    box-shadow: none !important;
+    text-shadow: none !important;
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+  }
+
+  .prose {
+    max-width: none;
+    font-size: 11.5pt;
+    line-height: 1.55;
+    color: #1a1d21;
+  }
+
+  .prose h1,
+  .prose h2,
+  .prose h3,
+  .prose h4 {
+    color: #1a1d21;
+    break-after: avoid;
+    page-break-after: avoid;
+  }
+
+  .prose p,
+  .prose li {
+    orphans: 3;
+    widows: 3;
+  }
+
+  .prose a {
+    color: #1a1d21;
+    text-decoration: underline;
+  }
+  .prose a[href^="http"]::after {
+    content: " (" attr(href) ")";
+    font-size: 9pt;
+    color: #444;
+    word-break: break-all;
+  }
+
+  .prose pre {
+    background: none !important;
+    border: 1px solid #999 !important;
+    white-space: pre-wrap;
+    word-break: break-word;
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+  .prose pre code,
+  .prose pre code * {
+    color: #1a1d21 !important;
+    font-style: normal !important;
+  }
+
+  .prose blockquote {
+    background: none !important;
+    border-left: 2px solid #999;
+  }
+
+  .prose img,
+  .prose table,
+  .prose blockquote,
+  .prose pre {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  .prose th {
+    background: none !important;
+  }
+
+  /* Vídeo não imprime: no lugar, o link */
+  .video-embed {
+    display: none !important;
+  }
+  .video-embed__print {
+    display: block !important;
+  }
+
+  .badge {
+    background: none !important;
+    border: 1px solid #999;
+    color: #1a1d21 !important;
+  }
+}

@@ -1,0 +1,147 @@
+import { ArrowLeft, ArrowRight, Stack } from "@phosphor-icons/react";
+import { Link, useNavigate, useParams } from "react-router";
+import { learnApi, type LearnModule } from "../../api/learn";
+import { CategoryBadges } from "../../components/CategoryBadge";
+import { EnrollButton } from "../../components/EnrollButton";
+import { FormErrors } from "../../components/FormErrors";
+import { LevelShape } from "../../components/LevelShape";
+import { ProgressBar, ProgressRing } from "../../components/Progress";
+import { TrackPath } from "../../components/TrackPath";
+import { useQuery } from "../../hooks/useQuery";
+import { AppShell, useShell } from "../../layout/AppShell";
+import { LoadingState } from "../../components/StateViews";
+
+/** /learn/modules/:id — a trilha conectada do módulo. */
+export function ModulePage() {
+  const { id = "" } = useParams();
+  const navigate = useNavigate();
+  const mod = useQuery(`learn:module:${id}`, () => learnApi.module(id));
+  const data = mod.data;
+
+  return (
+    <AppShell
+      initialMobilePane="list"
+      list={
+        data ? (
+          <TrackColumn
+            title={data.title}
+            ratio={data.progress.ratio}
+            courses={data.courses}
+            moduleId={data.id}
+            onOpen={(courseId) => navigate(`/learn/courses/${courseId}?from=${data.id}`)}
+          />
+        ) : (
+          <LoadingState label={["Carregando a trilha…", "Calculando seu progresso…"]} />
+        )
+      }
+    >
+      {mod.error !== null && <FormErrors error={mod.error} />}
+      {data && <ModuleOverview data={data} onEnrollmentChange={() => void mod.reload()} />}
+    </AppShell>
+  );
+}
+
+function TrackColumn({
+  title,
+  ratio,
+  courses,
+  moduleId,
+  onOpen,
+}: {
+  title: string;
+  ratio: number;
+  courses: Parameters<typeof TrackPath>[0]["courses"];
+  moduleId: string;
+  onOpen: (courseId: string) => void;
+}) {
+  return (
+    <>
+      <div className="panel-header">
+        <div>
+          <span className="eyebrow">Trilha do módulo</span>
+          <h2>{title}</h2>
+        </div>
+      </div>
+      <div className="card stack" style={{ marginBottom: 18 }}>
+        <div className="course-card__meta">
+          <span>Progresso do módulo</span>
+          <span className="pill">{Math.round(ratio * 100)}%</span>
+        </div>
+        <ProgressBar value={ratio} label="Progresso do módulo" />
+      </div>
+      {courses.length === 0 ? (
+        <p className="muted">Este módulo ainda não tem cursos publicados.</p>
+      ) : (
+        <TrackPath animationKey={moduleId} courses={courses} onSelect={onOpen} />
+      )}
+    </>
+  );
+}
+
+function ModuleOverview({ data, onEnrollmentChange }: { data: LearnModule; onEnrollmentChange: () => void }) {
+  const { showList } = useShell();
+  const current = data.courses.find((c) => c.id === data.currentCourseId);
+  const p = data.progress;
+
+  return (
+    <div className="page">
+      <button type="button" className="btn btn--ghost mobile-only" onClick={showList}>
+        <ArrowLeft size={18} /> Ver trilha
+      </button>
+
+      <header className="course-header" style={{ margin: 0 }}>
+        <LevelShape level="module" icon={Stack} size={56} category={data.categories[0]} />
+        <div className="course-header__text">
+          <span className="eyebrow">Módulo</span>
+          <h1>{data.title}</h1>
+          <CategoryBadges categories={data.categories} />
+        </div>
+        <ProgressRing value={p.ratio} label="Progresso do módulo" />
+      </header>
+
+      {data.description && <p className="muted">{data.description}</p>}
+
+      <EnrollButton
+        type="modules"
+        id={data.id}
+        title={data.title}
+        enrollment={data.enrollment}
+        onChange={onEnrollmentChange}
+      />
+      {!data.enrollment.isEnrolled && (
+        <p className="notice" style={{ margin: 0 }}>
+          Veja a trilha à vontade. Para estudar as aulas e salvar seu progresso, matricule-se no módulo (ou em
+          cursos dele, um a um).
+        </p>
+      )}
+
+      <div className="stat-grid">
+        <div className="card">
+          <div className="section-card__title">
+            {p.completedCourses}/{p.totalCourses} cursos
+          </div>
+          <div className="section-card__desc">concluídos neste módulo</div>
+        </div>
+        <div className="card">
+          <div className="section-card__title">
+            {p.completedLessons}/{p.totalLessons} aulas
+          </div>
+          <div className="section-card__desc">estudadas</div>
+        </div>
+      </div>
+
+      {!data.enrollment.isEnrolled ? null : current ? (
+        <Link
+          to={current.nextLessonId ? `/learn/courses/${current.id}/${current.nextLessonId}` : `/learn/courses/${current.id}`}
+          className="btn btn--primary btn--lg"
+        >
+          {current.completedLessons > 0 ? "Continuar" : "Começar"}: {current.title} <ArrowRight size={18} weight="bold" />
+        </Link>
+      ) : p.totalCourses > 0 && p.completedCourses === p.totalCourses ? (
+        <p className="notice" style={{ margin: 0 }}>
+          Módulo concluído. Você pode revisar qualquer curso pela trilha.
+        </p>
+      ) : null}
+    </div>
+  );
+}
