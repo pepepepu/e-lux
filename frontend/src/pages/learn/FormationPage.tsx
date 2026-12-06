@@ -10,11 +10,14 @@ import { StaggerList } from "../../components/StaggerList";
 import { useQuery } from "../../hooks/useQuery";
 import { AppShell, useShell } from "../../layout/AppShell";
 import { LoadingState } from "../../components/StateViews";
+import { isNotFoundError } from "../../api/client";
+import { NotFoundPage } from "../NotFoundPage";
 
 /** /learn/formations/:id — módulos da formação, na ordem, com progresso. */
 export function FormationPage() {
   const { id = "" } = useParams();
   const formation = useQuery(`learn:formation:${id}`, () => learnApi.formation(id));
+  if (isNotFoundError(formation.error)) return <NotFoundPage what={{ singular: "formação", article: "a" }} />;
   const data = formation.data;
 
   return (

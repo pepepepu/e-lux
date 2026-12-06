@@ -1,7 +1,5 @@
-import { MapTrifold } from "@phosphor-icons/react";
 import { Navigate, Route, Routes } from "react-router";
 import { ProtectedRoute } from "./auth/ProtectedRoute";
-import { FallbackScreen } from "./components/FallbackScreen";
 import { useAuth } from "./auth/useAuth";
 import { AuthScreen } from "./pages/auth/AuthScreen";
 import { CatalogPage } from "./pages/catalog/CatalogPage";
@@ -9,19 +7,10 @@ import { CoursePage } from "./pages/learn/CoursePage";
 import { FormationPage } from "./pages/learn/FormationPage";
 import { ModulePage } from "./pages/learn/ModulePage";
 import { SearchPage } from "./pages/search/SearchPage";
+import { NotFoundPage } from "./pages/NotFoundPage";
 import { HomePage } from "./pages/student/HomePage";
 import { TeacherRoutes } from "./pages/teacher/TeacherRoutes";
 
-function NotFound() {
-  return (
-    <FallbackScreen
-      code="404"
-      icon={MapTrifold}
-      title="Essa página saiu da trilha"
-      description="O endereço pode ter mudado ou o conteúdo foi removido. Volte e siga de onde parou."
-    />
-  );
-}
 
 /** Professor cai direto no painel; aluno, no início dele. */
 function HomeRoute() {
@@ -50,7 +39,7 @@ export default function App() {
       {/* Só professor */}
       <Route path="/teacher/*" element={<ProtectedRoute roles={["TEACHER"]}><TeacherRoutes /></ProtectedRoute>} />
 
-      <Route path="*" element={<NotFound />} />
+      <Route path="*" element={<NotFoundPage />} />
     </Routes>
   );
 }

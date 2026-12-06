@@ -15,6 +15,8 @@ import { useToast } from "../../toast/ToastContext";
 import { isValidationError } from "../../api/client";
 import { LoadingState } from "../../components/StateViews";
 import { invalidateQueries } from "../../lib/queryCache";
+import { isNotFoundError } from "../../api/client";
+import { NotFoundPage } from "../NotFoundPage";
 
 /**
  * /learn/courses/:courseId            → abre a próxima aula pendente
@@ -26,6 +28,10 @@ export function CoursePage() {
   const fromModule = params.get("from");
   const course = useQuery(`learn:course:${courseId}`, () => learnApi.course(courseId));
   const data = course.data;
+  // Aula da URL que não é deste curso (ou não existe mais)
+  const lessonMissing = Boolean(data && data.isAccessible && lessonId && !data.lessons.some((l) => l.id === lessonId));
+
+  if (isNotFoundError(course.error)) return <NotFoundPage what={{ singular: "curso", article: "o" }} />;
 
   // Sem aula na URL: vai direto para o próximo pendente (ou o primeiro)
   if (data && data.isAccessible && !lessonId) {
@@ -38,7 +44,13 @@ export function CoursePage() {
   return (
     <AppShell
       initialMobilePane="content"
-      list={data ? <LessonColumn course={data} selectedId={lessonId} fromModule={fromModule} /> : <LoadingState label="Carregando aulas…" />}
+      list={
+        data ? (
+          <LessonColumn course={data} selectedId={lessonId} fromModule={fromModule} />
+        ) : course.error === null ? (
+          <LoadingState label="Carregando aulas…" />
+        ) : null
+      }
     >
       {course.error !== null && <FormErrors error={course.error} />}
       {data && !data.enrollment.isEnrolled && (
@@ -50,7 +62,14 @@ export function CoursePage() {
       {data && data.isAccessible && data.lessons.length === 0 && (
         <p className="muted">Este curso ainda não tem aulas.</p>
       )}
-      {data && data.isAccessible && lessonId && (
+      {lessonMissing && (
+        <NotFoundPage
+          inline
+          what={{ singular: "aula", article: "a" }}
+          back={{ to: `/learn/courses/${courseId}${fromModule ? `?from=${fromModule}` : ""}`, label: "Ir para o curso" }}
+        />
+      )}
+      {data && data.isAccessible && lessonId && !lessonMissing && (
         <LessonReader
           key={lessonId}
           lessonId={lessonId}
@@ -235,6 +254,7 @@ function LessonReader({
   useEffect(() => setData(lesson.data), [lesson.data]);
   useExportable(data?.title, data?.contentMd);
 
+  if (isNotFoundError(lesson.error)) return <NotFoundPage inline what={{ singular: "aula", article: "a" }} />;
   if (lesson.error !== null) return <FormErrors error={lesson.error} />;
   if (!data) return <LoadingState label="Abrindo a aula…" />;
 

@@ -10,12 +10,15 @@ import { TrackPath } from "../../components/TrackPath";
 import { useQuery } from "../../hooks/useQuery";
 import { AppShell, useShell } from "../../layout/AppShell";
 import { LoadingState } from "../../components/StateViews";
+import { isNotFoundError } from "../../api/client";
+import { NotFoundPage } from "../NotFoundPage";
 
 /** /learn/modules/:id — a trilha conectada do módulo. */
 export function ModulePage() {
   const { id = "" } = useParams();
   const navigate = useNavigate();
   const mod = useQuery(`learn:module:${id}`, () => learnApi.module(id));
+  if (isNotFoundError(mod.error)) return <NotFoundPage what={{ singular: "módulo", article: "o" }} />;
   const data = mod.data;
 
   return (

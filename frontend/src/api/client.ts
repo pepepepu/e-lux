@@ -53,6 +53,14 @@ export class ApiError extends Error {
 export const isValidationError = (error: unknown): error is ApiError =>
   error instanceof ApiError && (error.issues?.length ?? 0) > 0;
 
+/**
+ * O recurso da URL não existe: 404 da API ou um ID malformado na rota
+ * (ex.: /learn/courses/abc → 400 com problema no campo "id").
+ */
+export const isNotFoundError = (error: unknown): error is ApiError =>
+  error instanceof ApiError &&
+  (error.status === 404 || (error.status === 400 && (error.issues ?? []).some((issue) => issue.path === "id")));
+
 export async function api<T>(path: string, init: RequestInit = {}): Promise<T> {
   const result = await request<T>(path, init);
   // Escrita bem-sucedida: as telas com dados afetados recarregam

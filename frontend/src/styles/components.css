@@ -2259,3 +2259,14 @@
   white-space: pre-wrap;
   word-break: break-word;
 }
+/* Dentro do painel de conteúdo (menu e trilha continuam visíveis) */
+.fallback--inline {
+  min-height: 100%;
+  padding: 24px 0;
+  background: none;
+  overflow: visible;
+}
+.shell__main-scroll > .fallback--inline,
+.page > .fallback--inline {
+  flex: 1 1 auto;
+}

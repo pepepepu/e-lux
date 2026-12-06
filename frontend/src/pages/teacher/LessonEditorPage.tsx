@@ -2,7 +2,7 @@ import { ArrowLeft, Columns, Eye, FileArrowUp, PencilSimple, Plus } from "@phosp
 import { useEffect, useRef, useState, type ChangeEvent, type KeyboardEvent } from "react";
 import { Link, NavLink, useNavigate, useParams } from "react-router";
 import { adminApi } from "../../api/admin";
-import { ApiError } from "../../api/client";
+import { isNotFoundError, ApiError } from "../../api/client";
 import { FormErrors } from "../../components/FormErrors";
 import { MarkdownRenderer } from "../../components/MarkdownRenderer";
 import { DangerZone } from "../../components/teacher/DangerZone";
@@ -15,6 +15,7 @@ import { cleanMarkdown, cleanText } from "../../lib/sanitize";
 import { readStorage, writeStorage } from "../../lib/storage";
 import { useToast } from "../../toast/ToastContext";
 import { LoadingState } from "../../components/StateViews";
+import { NotFoundPage } from "../NotFoundPage";
 
 type View = "edit" | "split" | "preview";
 const VIEW_KEY = "elux:md-view";
@@ -23,6 +24,10 @@ const VIEW_KEY = "elux:md-view";
 export function LessonEditorPage() {
   const { courseId = "", lessonId = "new" } = useParams();
   const course = useQuery(`admin:detail:courses:${courseId}`, () => adminApi.get("courses", courseId));
+  if (isNotFoundError(course.error))
+    return (
+      <NotFoundPage what={{ singular: "curso", article: "o" }} back={{ to: "/teacher/courses", label: "Voltar para cursos" }} />
+    );
 
   return (
     <AppShell
@@ -216,6 +221,14 @@ function LessonEditor({
   });
 
   if (!isNew && lesson.loading && !saved) return <LoadingState label="Carregando a aula…" />;
+  if (!isNew && isNotFoundError(lesson.error) && !saved)
+    return (
+      <NotFoundPage
+        inline
+        what={{ singular: "aula", article: "a" }}
+        back={{ to: `/teacher/courses/${courseId}`, label: "Voltar para o curso" }}
+      />
+    );
   if (!isNew && lesson.error !== null && !saved) return <FormErrors error={lesson.error} />;
 
   return (

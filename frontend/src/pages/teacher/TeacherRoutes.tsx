@@ -1,4 +1,5 @@
 import { Route, Routes } from "react-router";
+import { NotFoundPage } from "../NotFoundPage";
 import { CategoriesPage } from "./CategoriesPage";
 import { LessonEditorPage } from "./LessonEditorPage";
 import { ContainerPage } from "./ContainerPage";
@@ -19,6 +20,7 @@ export function TeacherRoutes() {
       <Route path="courses/:courseId/lessons/:lessonId" element={<LessonEditorPage />} />
       <Route path="categories" element={<CategoriesPage />} />
       <Route path="users" element={<UsersPage />} />
+      <Route path="*" element={<NotFoundPage back={{ to: "/teacher", label: "Voltar ao painel" }} />} />
     </Routes>
   );
 }

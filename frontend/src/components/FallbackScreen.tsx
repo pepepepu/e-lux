@@ -14,6 +14,8 @@ type Props = {
   actions?: ReactNode;
   /** Detalhe técnico recolhido (só aparece se informado). */
   details?: string;
+  /** Dentro do painel de conteúdo (sem logo, ocupa só o painel) em vez de tela cheia. */
+  inline?: boolean;
 };
 
 /**
@@ -22,7 +24,7 @@ type Props = {
  * formação ⬡ — flutuando devagar, sem depender do layout com sidebar
  * (funciona mesmo quando o resto do app quebrou).
  */
-export function FallbackScreen({ code, title, description, icon, actions, details }: Props) {
+export function FallbackScreen({ code, title, description, icon, actions, details, inline }: Props) {
   const rootRef = useRef<HTMLDivElement>(null);
 
   useGSAP(
@@ -53,11 +55,13 @@ export function FallbackScreen({ code, title, description, icon, actions, detail
   const IconComponent = icon;
 
   return (
-    <div ref={rootRef} className="fallback" role="main">
-      <a href="#/" className="auth__logo fallback__logo">
-        <LogoMark />
-        e-lux
-      </a>
+    <div ref={rootRef} className={`fallback${inline ? " fallback--inline" : ""}`} role={inline ? undefined : "main"}>
+      {!inline && (
+        <a href="#/" className="auth__logo fallback__logo">
+          <LogoMark />
+          e-lux
+        </a>
+      )}
 
       <div className="fallback__content">
         <div className="fallback__art" aria-hidden="true">

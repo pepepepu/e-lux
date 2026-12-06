@@ -18,6 +18,16 @@ import "./styles/components.css";
 import "./styles/markdown.css";
 import "./styles/print.css";
 
+// O app usa HashRouter: toda rota vive depois do "#" (ex.: /#/courses).
+// Um endereço digitado sem o "#" (ex.: e-lux.app/courses ou /qualquer-coisa)
+// é convertido para a rota equivalente; se ela não existir, cai no 404.
+if (window.location.protocol.startsWith("http")) {
+  const { pathname, search, hash } = window.location;
+  if (pathname !== "/" && pathname !== "/index.html") {
+    window.history.replaceState(null, "", `/${hash || `#${pathname}${search}`}`);
+  }
+}
+
 // Ordem dos providers:
 // - Tema e Toasts ficam FORA da sessão (sobrevivem ao logout: o aviso
 //   "Você saiu da conta" precisa aparecer depois da limpeza).

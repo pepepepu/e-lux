@@ -1,7 +1,7 @@
 import { Archive, ArrowCounterClockwise, ArrowLeft, FloppyDisk, PencilSimple, Trash, X } from "@phosphor-icons/react";
 import { useEffect, useState, type FormEvent } from "react";
 import { adminApi, type AdminContainerDetail, type ChildRef, type ContainerKind } from "../../api/admin";
-import { isValidationError } from "../../api/client";
+import { isNotFoundError, isValidationError } from "../../api/client";
 import { CategoryBadges } from "../../components/CategoryBadge";
 import { FormErrors } from "../../components/FormErrors";
 import { LevelShape } from "../../components/LevelShape";
@@ -16,6 +16,7 @@ import { useShell } from "../../layout/AppShell";
 import { cleanText } from "../../lib/sanitize";
 import { useToast } from "../../toast/ToastContext";
 import { KIND_META } from "./teacherMeta";
+import { NotFoundPage } from "../NotFoundPage";
 
 type Form = { title: string; description: string; categoryIds: string[]; isPublished: boolean };
 const EMPTY: Form = { title: "", description: "", categoryIds: [], isPublished: false };
@@ -171,6 +172,14 @@ export function ContainerEditor({
       <div className="page page--fill">
         <LoadingState label={`Carregando ${meta.singular}…`} />
       </div>
+    );
+  if (!isNew && isNotFoundError(detail.error) && !current)
+    return (
+      <NotFoundPage
+        inline
+        what={{ singular: meta.singular, article: meta.article }}
+        back={{ to: `/teacher/${kind}`, label: `Voltar para ${meta.title.toLowerCase()}` }}
+      />
     );
   if (!isNew && detail.error !== null && !current) return <FormErrors error={detail.error} />;
 
