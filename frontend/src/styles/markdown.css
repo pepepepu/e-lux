@@ -1,21 +1,47 @@
 .prose {
   max-width: 68ch;
   margin-inline: auto;
-  font-family: var(--font-body);
+  font-family: var(--font-read);
   font-size: 1.075rem;
   line-height: 1.7;
   color: var(--text);
 }
 
+/* Zera as margens padrão do navegador (ul, ol, pre, blockquote, table…),
+   que somavam com o espaçamento abaixo e criavam "buracos" no texto. */
+.prose > *,
+.prose li > *,
+.prose blockquote > * {
+  margin-block: 0;
+}
 .prose > * + * {
   margin-top: 1.1em;
+}
+.prose li > * + *,
+.prose blockquote > * + * {
+  margin-top: 0.6em;
+}
+.prose li > ul,
+.prose li > ol {
+  margin-top: 0.35em;
+}
+.prose p,
+.prose li {
+  overflow-wrap: break-word;
+}
+.prose > :first-child {
+  margin-top: 0;
+}
+.prose > :last-child {
+  margin-bottom: 0;
 }
 
 .prose h1,
 .prose h2,
 .prose h3,
 .prose h4 {
-  font-family: var(--font-heading);
+  font-family: var(--font-read-heading);
+  letter-spacing: -0.015em;
   line-height: 1.25;
   margin-top: 1.8em;
 }
@@ -119,7 +145,7 @@
   border-bottom: 1px solid var(--border);
 }
 .prose th {
-  font-family: var(--font-heading);
+  font-family: var(--font-read-heading);
   background: var(--panel);
 }
 .prose tr:last-child td {

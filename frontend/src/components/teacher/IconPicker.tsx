@@ -2,18 +2,18 @@ import { ArrowCounterClockwise, CaretDown, MagnifyingGlass } from "@phosphor-ico
 import { Fragment, useEffect, useId, useMemo, useRef, useState, type CSSProperties } from "react";
 import { normalizeForSearch } from "../../lib/sanitize";
 import { categoryStyle } from "../categories";
-import { ICON_GROUP_LABEL, ICON_LIBRARY, type IconGroup } from "../iconLibrary";
+import { ICON_GROUPS, ICON_GROUP_LABEL, ICON_LIBRARY, type IconGroup } from "../iconLibrary";
 import { focusSelected, handleOptionKeys, usePopover } from "../popover/usePopover";
 
 const COLUMNS = 7;
 
 type Option = { name: string | null; label: string; group: IconGroup };
-const DEFAULT_OPTION: Option = { name: null, label: "Ícone padrão", group: "temas" };
+const DEFAULT_OPTION: Option = { name: null, label: "Ícone padrão", group: ICON_GROUPS[0]! };
 const OPTIONS: Option[] = [
   DEFAULT_OPTION,
-  ...Object.entries(ICON_LIBRARY).map(([name, { label, group }]) => ({ name, label, group: group ?? "temas" })),
+  ...Object.entries(ICON_LIBRARY).map(([name, { label, group }]) => ({ name, label, group })),
 ];
-const GROUPS: IconGroup[] = ["temas", "tecnologias"];
+const GROUPS: IconGroup[] = ICON_GROUPS;
 
 export function IconPicker({
   value,
@@ -121,7 +121,7 @@ export function IconPicker({
             className="icon-select__grid"
             role="listbox"
             aria-label="Ícone da categoria"
-            style={{ gridTemplateColumns: `repeat(${COLUMNS}, 1fr)` }}
+            style={{ gridTemplateColumns: `repeat(${COLUMNS}, minmax(0, 1fr))` }}
             onKeyDown={(event) => handleOptionKeys(event, gridRef.current, COLUMNS, close)}
             onPointerLeave={() => setHovered(null)}
           >

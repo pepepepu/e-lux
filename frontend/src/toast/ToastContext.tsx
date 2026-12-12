@@ -11,7 +11,7 @@ import {
 } from "react";
 import { ApiError } from "../api/client";
 import { IconButton } from "../components/IconButton";
-import { dur, gsap, useGSAP } from "../lib/motion";
+import { DURATION, dur, EASE, gsap, RISE, useGSAP } from "../lib/motion";
 
 export type ToastKind = "success" | "error" | "info";
 
@@ -45,6 +45,12 @@ export function errorMessage(error: unknown): string {
   }
   if (typeof error === "string") return error;
   return "Algo deu errado";
+}
+
+function errorDetails(error: unknown): string | undefined {
+  if (!(error instanceof ApiError) || !error.issues?.length) return undefined;
+  const messages = [...new Set(error.issues.map((issue) => issue.message))];
+  return messages.join(" · ") || undefined;
 }
 
 const ToastContext = createContext<ToastApi | null>(null);
@@ -82,7 +88,11 @@ export function ToastProvider({ children }: { children: ReactNode }) {
     () => ({
       success: (title, options) => push("success", title, options),
       info: (title, options) => push("info", title, options),
-      error: (titleOrError, options) => push("error", errorMessage(titleOrError), options),
+      error: (titleOrError, options) =>
+        push("error", errorMessage(titleOrError), {
+          ...options,
+          description: options?.description ?? errorDetails(titleOrError),
+        }),
       dismiss,
       clear: () => setToasts([]),
     }),
@@ -140,24 +150,24 @@ function ToastCard({
   const [paused, setPaused] = useState(false);
 
   useGSAP(() => {
-    gsap.from(ref.current, { y: -12, scale: 0.97, autoAlpha: 0, duration: dur(0.3), ease: "power3.out" });
+    gsap.from(ref.current, { y: -RISE, scale: 0.96, autoAlpha: 0, duration: dur(DURATION.enter), ease: EASE.out });
   });
 
   useGSAP(
     () => {
       if (!toast.leaving) return;
-      gsap.to(ref.current, {
-        x: 24,
-        autoAlpha: 0,
-        height: 0,
-        marginBottom: 0,
-        paddingTop: 0,
-        paddingBottom: 0,
-        duration: dur(0.25),
-        ease: "power2.in",
-        onComplete: () => onRemoved(toast.id),
-      });
-      if (dur(0.25) === 0) onRemoved(toast.id);
+      // Primeiro desliza e some (só transform/opacity), depois fecha o espaço.
+      gsap
+        .timeline({ onComplete: () => onRemoved(toast.id) })
+        .to(ref.current, { x: 28, autoAlpha: 0, duration: dur(DURATION.base), ease: EASE.in })
+        .to(ref.current, {
+          height: 0,
+          marginBottom: -10,
+          paddingTop: 0,
+          paddingBottom: 0,
+          duration: dur(DURATION.base),
+          ease: EASE.inOut,
+        });
     },
     { dependencies: [toast.leaving] },
   );

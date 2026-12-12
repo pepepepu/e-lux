@@ -2,7 +2,7 @@ import { ArrowLeft, Columns, Eye, FileArrowUp, PencilSimple, Plus } from "@phosp
 import { useEffect, useRef, useState, type ChangeEvent, type KeyboardEvent } from "react";
 import { Link, NavLink, useNavigate, useParams } from "react-router";
 import { adminApi } from "../../api/admin";
-import { isNotFoundError, ApiError } from "../../api/client";
+import { isNotFoundError } from "../../api/client";
 import { FormErrors } from "../../components/FormErrors";
 import { MarkdownRenderer } from "../../components/MarkdownRenderer";
 import { DangerZone } from "../../components/teacher/DangerZone";
@@ -14,6 +14,7 @@ import { readMarkdownFile } from "../../lib/markdownImport";
 import { cleanMarkdown, cleanText } from "../../lib/sanitize";
 import { readStorage, writeStorage } from "../../lib/storage";
 import { useToast } from "../../toast/ToastContext";
+import { useConfirm } from "../../dialog/ConfirmContext";
 import { LoadingState } from "../../components/StateViews";
 import { NotFoundPage } from "../NotFoundPage";
 
@@ -123,7 +124,7 @@ function LessonEditor({
   const [view, setView] = useState<View>(() => readStorage(VIEW_KEY, "split"));
   const [busy, setBusy] = useState(false);
   const toast = useToast();
-  const [error, setError] = useState<unknown>(null);
+  const confirm = useConfirm();
   const fileRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
@@ -151,12 +152,10 @@ function LessonEditor({
 
   const run = async (action: () => Promise<void>) => {
     setBusy(true);
-    setError(null);
     try {
       await action();
     } catch (err) {
       toast.error(err);
-      if (err instanceof ApiError && err.issues?.length) setError(err);
     } finally {
       setBusy(false);
     }
@@ -182,13 +181,27 @@ function LessonEditor({
     const file = event.target.files?.[0];
     event.target.value = "";
     if (!file) return;
-    if (content.trim() && !window.confirm("Substituir o conteúdo atual pelo arquivo importado?")) return;
+    if (
+      content.trim() &&
+      !(await confirm({
+        title: "Substituir o material da aula?",
+        description: (
+          <>
+            O conteúdo atual do editor será trocado por <strong>{file.name}</strong>. Nada é salvo até você clicar em
+            Salvar, então ainda dá para voltar atrás recarregando a aula.
+          </>
+        ),
+        confirmLabel: "Substituir conteúdo",
+        cancelLabel: "Manter o atual",
+        icon: FileArrowUp,
+      }))
+    )
+      return;
     try {
       const parsed = await readMarkdownFile(file);
       setContent(parsed.content);
       if (parsed.title && (!title.trim() || isNew)) setTitle(parsed.title);
       toast.info(`Importado: ${file.name}`, { description: "Confira o preview e salve." });
-      setError(null);
     } catch (err) {
       toast.error(err);
     }
@@ -224,7 +237,7 @@ function LessonEditor({
         back={{ to: `/teacher/courses/${courseId}`, label: "Voltar para o curso" }}
       />
     );
-  if (!isNew && lesson.error !== null && !saved) return <FormErrors error={lesson.error} />;
+  if (!isNew && lesson.error !== null && !saved) return <FormErrors error={lesson.error} onRetry={() => void lesson.reload()} />;
 
   return (
     <div className="lesson-editor">
@@ -288,8 +301,6 @@ function LessonEditor({
           )}
         </div>
       </div>
-
-      <FormErrors error={error} />
 
       <div className="form-actions">
         {saved && <StatusPill item={{ isPublished: !saved.isArchived, isArchived: saved.isArchived }} />}

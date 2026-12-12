@@ -85,7 +85,7 @@ export function ColorPicker({
             className="icon-select__grid"
             role="listbox"
             aria-label="Cor da categoria"
-            style={{ gridTemplateColumns: `repeat(${COLUMNS}, 1fr)` }}
+            style={{ gridTemplateColumns: `repeat(${COLUMNS}, minmax(0, 1fr))` }}
             onKeyDown={(event) => handleOptionKeys(event, gridRef.current, COLUMNS, close)}
             onPointerLeave={() => setHovered(null)}
           >

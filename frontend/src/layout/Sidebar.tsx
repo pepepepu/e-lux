@@ -4,7 +4,7 @@ import { Link, NavLink, useLocation } from "react-router";
 import { useAuth } from "../auth/useAuth";
 import { IconButton } from "../components/IconButton";
 import { ROLE_LABEL, RoleIcon } from "../components/RoleIcon";
-import { dur, gsap } from "../lib/motion";
+import { DURATION, dur, EASE, gsap } from "../lib/motion";
 import { useTheme } from "../theme/ThemeContext";
 import { LogoMark } from "./Logo";
 import { navItemsFor } from "./nav";
@@ -23,7 +23,7 @@ function useNavIndicator() {
     if (!nav || !indicator) return;
     const active = nav.querySelector<HTMLElement>(".sidebar__link.is-active");
     if (!active) {
-      gsap.to(indicator, { autoAlpha: 0, duration: dur(0.2), overwrite: true });
+      gsap.to(indicator, { autoAlpha: 0, duration: dur(DURATION.base), ease: EASE.in, overwrite: true });
       return;
     }
     const target = { y: active.offsetTop, height: active.offsetHeight };
@@ -33,7 +33,7 @@ function useNavIndicator() {
       gsap.fromTo(
         indicator,
         { ...from, autoAlpha: 1 },
-        { ...target, autoAlpha: 1, duration: dur(0.45), ease: "power3.out", overwrite: true },
+        { ...target, autoAlpha: 1, duration: dur(DURATION.slow), ease: EASE.inOut, overwrite: true },
       );
     } else {
       gsap.set(indicator, { ...target, autoAlpha: 1, overwrite: true });

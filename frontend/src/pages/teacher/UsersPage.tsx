@@ -1,4 +1,3 @@
-import { useState } from "react";
 import { adminApi } from "../../api/admin";
 import type { Role } from "../../api/auth";
 import { useAuth } from "../../auth/useAuth";
@@ -8,17 +7,14 @@ import { EmptyState, LoadingState } from "../../components/StateViews";
 import { useQuery } from "../../hooks/useQuery";
 import { AppShell } from "../../layout/AppShell";
 import { useToast } from "../../toast/ToastContext";
-import { isValidationError } from "../../api/client";
 import { Dropdown } from "../../components/popover/Dropdown";
 
 export function UsersPage() {
   const { user: me } = useAuth();
   const list = useQuery("admin:users", () => adminApi.users.list());
-  const [error, setError] = useState<unknown>(null);
   const toast = useToast();
 
   const setRole = async (id: string, role: Role) => {
-    setError(null);
     try {
       const { user } = await adminApi.users.setRole(id, role);
       await list.reload();
@@ -27,7 +23,6 @@ export function UsersPage() {
       });
     } catch (err) {
       toast.error(err);
-      setError(isValidationError(err) ? err : null);
     }
   };
 
@@ -40,7 +35,7 @@ export function UsersPage() {
           <p className="muted">Todo cadastro entra como aluno. Promova aqui quem vai criar conteúdo.</p>
         </header>
 
-        <FormErrors error={error} />
+        {list.error !== null && !list.data && <FormErrors error={list.error} onRetry={() => void list.reload()} />}
 
         {list.loading && !list.data && <LoadingState label="Carregando usuários…" />}
         {list.data && list.data.users.length === 0 && <EmptyState title="Nenhum usuário ainda" />}

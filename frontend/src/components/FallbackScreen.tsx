@@ -1,7 +1,7 @@
 import { ArrowLeft, ArrowClockwise, House, type Icon } from "@phosphor-icons/react";
 import { useRef, type ReactNode } from "react";
 import { LogoMark } from "../layout/Logo";
-import { dur, gsap, useGSAP } from "../lib/motion";
+import { dur, EASE, enterFrom, gsap, STAGGER, stagger, useGSAP } from "../lib/motion";
 import { LevelShape } from "./LevelShape";
 
 type Props = {
@@ -20,20 +20,14 @@ export function FallbackScreen({ code, title, description, icon, actions, detail
   useGSAP(
     () => {
       const shapes = gsap.utils.toArray<HTMLElement>(".fallback__shape");
-      gsap.from(".fallback__content > *", {
-        autoAlpha: 0,
-        y: 12,
-        duration: dur(0.5),
-        stagger: 0.06,
-        ease: "power3.out",
-      });
+      gsap.from(".fallback__content > *", enterFrom({ stagger: stagger(STAGGER) }));
       if (dur(1) === 0) return;
       shapes.forEach((shape, i) => {
         gsap.to(shape, {
           y: i % 2 ? 10 : -10,
           rotate: i === 1 ? 8 : -6,
           duration: 3.2 + i * 0.6,
-          ease: "sine.inOut",
+          ease: EASE.ambient,
           repeat: -1,
           yoyo: true,
         });

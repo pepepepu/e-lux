@@ -1,6 +1,7 @@
-import { CheckCircle, PlusCircle, SealCheck } from "@phosphor-icons/react";
+import { CheckCircle, PlusCircle, SealCheck, SignOut } from "@phosphor-icons/react";
 import { useState } from "react";
 import { learnApi, type Enrollment, type EnrollmentType } from "../api/learn";
+import { useConfirm } from "../dialog/ConfirmContext";
 import { useToast } from "../toast/ToastContext";
 
 const LABEL: Record<EnrollmentType, { cta: string; noun: string; done: string }> = {
@@ -24,7 +25,7 @@ export function EnrollButton({
 }) {
   const toast = useToast();
   const [busy, setBusy] = useState(false);
-  const [confirming, setConfirming] = useState(false);
+  const confirm = useConfirm();
   const label = LABEL[type];
 
   const run = async (enroll: boolean) => {
@@ -37,13 +38,28 @@ export function EnrollButton({
         await learnApi.unenroll(type, id);
         toast.info("Matrícula cancelada", { description: "Seu progresso fica salvo caso você volte." });
       }
-      setConfirming(false);
       onChange();
     } catch (err) {
       toast.error(err);
     } finally {
       setBusy(false);
     }
+  };
+
+  const askUnenroll = async () => {
+    const ok = await confirm({
+      title: `Cancelar matrícula neste ${label.noun}?`,
+      description: (
+        <>
+          Você deixa de ver <strong>{title}</strong> na sua página inicial. Seu progresso fica salvo caso você volte.
+        </>
+      ),
+      confirmLabel: "Cancelar matrícula",
+      cancelLabel: "Manter matrícula",
+      tone: "danger",
+      icon: SignOut,
+    });
+    if (ok) await run(false);
   };
 
   if (!enrollment.isEnrolled) {
@@ -67,20 +83,9 @@ export function EnrollButton({
       <span className="enroll-badge">
         <CheckCircle size={18} weight="fill" /> Matriculado
       </span>
-      {confirming ? (
-        <>
-          <button type="button" className="btn btn--ghost" onClick={() => setConfirming(false)} disabled={busy}>
-            Manter
-          </button>
-          <button type="button" className="btn btn--danger-outline" onClick={() => void run(false)} disabled={busy}>
-            Cancelar matrícula
-          </button>
-        </>
-      ) : (
-        <button type="button" className="btn btn--ghost" onClick={() => setConfirming(true)}>
-          Cancelar matrícula
-        </button>
-      )}
+      <button type="button" className="btn btn--ghost" onClick={() => void askUnenroll()} disabled={busy}>
+        Cancelar matrícula
+      </button>
     </span>
   );
 }

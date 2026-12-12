@@ -38,7 +38,7 @@ export function ModulePage() {
         )
       }
     >
-      {mod.error !== null && <FormErrors error={mod.error} />}
+      {mod.error !== null && <FormErrors error={mod.error} onRetry={() => void mod.reload()} />}
       {data && <ModuleOverview data={data} onEnrollmentChange={() => void mod.reload()} />}
     </AppShell>
   );

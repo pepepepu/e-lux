@@ -53,7 +53,7 @@ export function HomePage() {
           </p>
         </header>
 
-        {dash.error !== null && <FormErrors error={dash.error} />}
+        {dash.error !== null && <FormErrors error={dash.error} onRetry={() => void dash.reload()} />}
         {!data && dash.error === null && <LoadingState label={["Carregando seus estudos…", "Calculando seu progresso…"]} />}
 
         {noEnrollments && (

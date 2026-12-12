@@ -2,7 +2,7 @@ import type { Icon } from "@phosphor-icons/react";
 import { useEffect, useRef, useState, type KeyboardEvent } from "react";
 import { createPortal } from "react-dom";
 import { useShell } from "../../layout/AppShell";
-import { gsap } from "../../lib/motion";
+import { DURATION, dur, EASE, gsap } from "../../lib/motion";
 
 export type FooterAction = {
   id: string;
@@ -61,7 +61,7 @@ function HoldButton({ label, icon: IconComponent, onAction, tone = "danger", dis
     tween.current = null;
     setHolding(false);
     setRemaining(Math.ceil(holdMs / 1000));
-    if (fillRef.current) gsap.to(fillRef.current, { scaleX: 0, duration: 0.25, ease: "power2.out" });
+    if (fillRef.current) gsap.to(fillRef.current, { scaleX: 0, duration: dur(DURATION.base), ease: EASE.out });
   };
 
   const start = () => {

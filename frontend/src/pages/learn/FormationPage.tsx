@@ -54,7 +54,7 @@ export function FormationPage() {
         )
       }
     >
-      {formation.error !== null && <FormErrors error={formation.error} />}
+      {formation.error !== null && <FormErrors error={formation.error} onRetry={() => void formation.reload()} />}
       {data && <FormationOverview data={data} onEnrollmentChange={() => void formation.reload()} />}
     </AppShell>
   );

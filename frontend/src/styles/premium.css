@@ -1,0 +1,927 @@
+/*
+ * Camada visual "premium": ambiente com gradientes suaves, vidro (glass),
+ * tipografia de destaque, modais, toasts e animações apenas em
+ * transform/opacity (rodam na GPU, sem engasgar).
+ */
+
+/* ---------- Ambiente e tipografia ---------- */
+
+body {
+  font-feature-settings: "ss01" 1, "cv11" 1;
+  background: var(--ambient), var(--bg);
+  background-attachment: fixed;
+}
+
+.shell {
+  background: var(--ambient), var(--bg);
+}
+
+.page h1,
+.page-head h1,
+.course-header h1,
+.editor-header h1,
+.fallback__title,
+.dashboard > header h1 {
+  font-family: var(--font-display);
+  font-weight: 560;
+  font-optical-sizing: auto;
+  letter-spacing: -0.022em;
+  line-height: 1.08;
+  text-wrap: balance;
+}
+
+h2,
+h3 {
+  text-wrap: balance;
+}
+
+.sidebar__logo,
+.auth__logo,
+.fallback__logo {
+  font-family: var(--font-display);
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+
+.sidebar__logo-mark {
+  background: var(--brand-gradient);
+  color: var(--brand-ink);
+  box-shadow: 0 6px 16px -8px var(--brand), inset 0 1px 0 rgba(255, 255, 255, 0.25);
+}
+
+.eyebrow {
+  letter-spacing: 0.1em;
+}
+
+/* ---------- Botões ---------- */
+
+.btn {
+  transition:
+    background-color var(--dur-base) var(--ease-out),
+    border-color var(--dur-base) var(--ease-out),
+    box-shadow var(--dur-base) var(--ease-out),
+    color var(--dur-base) var(--ease-out),
+    transform var(--dur-fast) var(--ease-out);
+}
+.btn:active:not(:disabled) {
+  transform: scale(0.975);
+}
+.btn.btn--primary,
+a.btn.btn--primary,
+a.btn.btn--primary:visited {
+  background: var(--brand-gradient);
+  background-color: var(--brand);
+  color: var(--brand-ink);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18), 0 6px 18px -10px var(--brand);
+}
+.btn.btn--primary:hover:not(:disabled) {
+  background: var(--brand-gradient);
+  color: var(--brand-ink);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22), 0 10px 26px -10px var(--brand);
+  filter: brightness(1.04);
+}
+.btn--glow {
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2), 0 14px 32px -14px var(--brand) !important;
+}
+.btn--success {
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16), 0 6px 18px -10px var(--success-solid);
+}
+.btn--danger {
+  background: var(--danger-solid);
+  color: var(--paper);
+}
+
+/* ---------- Campos ---------- */
+
+.input {
+  border-color: var(--border);
+  background: color-mix(in srgb, var(--surface-sunken) 85%, transparent);
+}
+.input:focus-visible {
+  border-color: var(--accent-border);
+  background: var(--surface);
+  box-shadow: var(--focus-ring);
+}
+.input-wrap--icon .input {
+  padding-left: 44px;
+}
+.input-wrap__icon {
+  position: absolute;
+  left: 16px;
+  top: 50%;
+  translate: 0 -50%;
+  color: var(--text-subtle);
+  pointer-events: none;
+  transition: color var(--dur-base) var(--ease-out);
+}
+.input-wrap--icon:focus-within .input-wrap__icon {
+  color: var(--accent);
+}
+label .input-wrap {
+  display: block;
+}
+
+/* ---------- Vidro ---------- */
+
+.glass {
+  -webkit-backdrop-filter: blur(18px) saturate(150%);
+  backdrop-filter: blur(18px) saturate(150%);
+  box-shadow: var(--glass-shadow), var(--glass-highlight), 0 0 0 1px var(--glass-edge);
+}
+.glass-panel {
+  background: var(--glass-bg);
+  -webkit-backdrop-filter: blur(28px) saturate(160%);
+  backdrop-filter: blur(28px) saturate(160%);
+  border: 1px solid var(--glass-border);
+  box-shadow: var(--shadow-lg), var(--glass-highlight), 0 0 0 1px var(--glass-edge);
+}
+
+.shell__list-inner {
+  background: color-mix(in srgb, var(--panel) 72%, transparent);
+  -webkit-backdrop-filter: blur(20px) saturate(140%);
+  backdrop-filter: blur(20px) saturate(140%);
+  box-shadow: var(--glass-highlight);
+}
+
+/* Painéis laterais: isolam o próprio layout para a animação de abrir/fechar
+   não forçar o navegador a recalcular a página inteira a cada quadro. */
+.shell__sidebar,
+.shell__list {
+  contain: layout paint;
+}
+
+/* ---------- Cartões ---------- */
+
+.card,
+.catalog-card,
+.course-card,
+.resume-card,
+.quick-action,
+.section-card {
+  border-color: var(--border);
+  box-shadow: var(--shadow-sm), var(--glass-highlight);
+  transition:
+    border-color var(--dur-base) var(--ease-out),
+    box-shadow var(--dur-slow) var(--ease-out),
+    transform var(--dur-slow) var(--ease-out);
+}
+.catalog-card:hover,
+.resume-card:hover,
+.quick-action:hover,
+.course-card:hover:not(:disabled):not([data-state="locked"]) {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-md), var(--glass-highlight);
+}
+
+.sidebar__indicator {
+  background: var(--glass-strong);
+  box-shadow: var(--shadow-sm), var(--glass-highlight);
+}
+
+.back-button {
+  background: var(--glass-bg);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+}
+
+/* ---------- Entrada de página ---------- */
+
+@keyframes page-in {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 12px, 0);
+  }
+}
+/* "backwards": depois da animação não sobra transform, então nada de
+   position: sticky/fixed quebrado nos filhos. */
+.shell__main-scroll > * {
+  animation: page-in var(--dur-enter) var(--ease-out) backwards;
+}
+
+/* ---------- Leitura da aula (posts) ---------- */
+
+/* Header, texto e rodapé dividem a MESMA coluna. Antes o cabeçalho e o
+   texto usavam 68ch com fontes de tamanhos diferentes, e o botão "voltar"
+   nem tinha coluna, então nada ficava alinhado. */
+.reader {
+  max-width: 68ch;
+  margin-inline: auto;
+  font-family: var(--font-read);
+  font-size: 1.075rem;
+  display: flex;
+  flex-direction: column;
+}
+.reader > :not(.prose) {
+  font-family: var(--font-body);
+  font-size: 1rem;
+}
+.reader > .prose {
+  max-width: none;
+  width: 100%;
+}
+.reader > .page-topbar {
+  margin-bottom: 20px;
+}
+.reader__head {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 36px;
+  padding: 12px 14px 12px 12px;
+  border-radius: var(--radius-xl);
+  background: var(--glass-bg);
+  border: 1px solid var(--glass-border);
+  box-shadow: var(--shadow-sm), var(--glass-highlight), 0 0 0 1px var(--glass-edge);
+}
+.reader__head-text {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  gap: 2px;
+}
+.reader__head-text .eyebrow {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.reader__pos {
+  font-family: var(--font-heading);
+  font-weight: 650;
+  font-size: 0.98rem;
+}
+.reader > .lesson-footer {
+  max-width: none;
+  width: 100%;
+  margin: 48px 0 0;
+}
+@media (max-width: 599px) {
+  .reader > .lesson-footer {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+  .reader > .lesson-footer .lesson-footer__main {
+    grid-column: 1 / -1;
+    order: -1;
+  }
+  .reader > .lesson-footer .lesson-footer__main .btn {
+    width: 100%;
+  }
+}
+
+/* ---------- Avisos de página (contexto, não toasts) ---------- */
+
+.notice {
+  background: color-mix(in srgb, var(--accent-soft) 70%, var(--surface));
+  border-color: var(--accent-border);
+  border-radius: var(--radius-lg);
+}
+
+/* ---------- Estado de erro de carregamento ---------- */
+
+.state-fill--error .state-fill__icon {
+  background: var(--danger-soft);
+  color: var(--danger);
+}
+
+/* ---------- Modal ---------- */
+
+.modal {
+  padding: 0;
+  margin: auto;
+  border: 0;
+  background: transparent;
+  color: var(--text);
+  max-width: calc(100vw - 32px);
+  max-height: calc(100dvh - 32px);
+  overflow: visible;
+}
+.modal[data-size="sm"] {
+  width: 440px;
+}
+.modal[data-size="md"] {
+  width: 540px;
+}
+.modal[data-size="lg"] {
+  width: 760px;
+}
+.modal::backdrop {
+  background: color-mix(in srgb, var(--ink) 34%, transparent);
+  -webkit-backdrop-filter: blur(6px) saturate(120%);
+  backdrop-filter: blur(6px) saturate(120%);
+  animation: modal-fade var(--dur-base) var(--ease-out);
+}
+[data-theme="dark"] .modal::backdrop {
+  background: rgba(12, 11, 16, 0.55);
+}
+.modal__panel {
+  padding: 28px;
+  border-radius: var(--radius-xl);
+  background: var(--glass-strong);
+  -webkit-backdrop-filter: blur(28px) saturate(160%);
+  backdrop-filter: blur(28px) saturate(160%);
+  border: 1px solid var(--glass-border);
+  box-shadow: var(--shadow-lg), var(--glass-highlight), 0 0 0 1px var(--glass-edge);
+  animation: modal-in var(--dur-slow) var(--ease-out);
+}
+.modal[data-state="closing"] .modal__panel {
+  animation: modal-out var(--dur-base) var(--ease-in) forwards;
+}
+.modal[data-state="closing"]::backdrop {
+  animation: modal-fade-out var(--dur-base) var(--ease-in) forwards;
+}
+@keyframes modal-in {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 12px, 0) scale(0.965);
+  }
+}
+@keyframes modal-out {
+  to {
+    opacity: 0;
+    transform: translate3d(0, 6px, 0) scale(0.98);
+  }
+}
+@keyframes modal-fade {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes modal-fade-out {
+  to {
+    opacity: 0;
+  }
+}
+
+.confirm {
+  display: grid;
+  gap: 10px;
+}
+.confirm__icon {
+  width: 52px;
+  height: 52px;
+  display: grid;
+  place-items: center;
+  margin-bottom: 6px;
+  border-radius: 16px;
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+.confirm[data-tone="danger"] .confirm__icon {
+  background: var(--danger-soft);
+  color: var(--danger);
+}
+.confirm__title {
+  font-family: var(--font-display);
+  font-weight: 560;
+  font-size: 1.45rem;
+  letter-spacing: -0.02em;
+  line-height: 1.15;
+}
+.confirm__desc {
+  color: var(--text-muted);
+  font-size: 0.95rem;
+  line-height: 1.55;
+  text-wrap: pretty;
+}
+.confirm__desc strong {
+  color: var(--text);
+  overflow-wrap: anywhere;
+}
+.confirm__actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 14px;
+}
+@media (max-width: 479px) {
+  .confirm__actions {
+    flex-direction: column-reverse;
+  }
+  .confirm__actions .btn {
+    width: 100%;
+  }
+}
+
+/* ---------- Toasts ---------- */
+
+.toast {
+  position: relative;
+  padding: 14px 8px 14px 16px;
+  background: var(--glass-strong);
+  border-radius: var(--radius-lg);
+}
+.toast::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 14px;
+  bottom: 14px;
+  width: 3px;
+  border-radius: 0 3px 3px 0;
+  background: var(--accent);
+}
+.toast[data-kind="success"]::before {
+  background: var(--success-solid);
+}
+.toast[data-kind="error"]::before {
+  background: var(--danger-solid);
+}
+.toast__text strong {
+  font-weight: 650;
+}
+
+/* ---------- Tela de login / cadastro ---------- */
+
+.auth {
+  position: relative;
+  height: 100dvh;
+  isolation: isolate;
+  background: var(--bg);
+}
+.auth__backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+  background:
+    radial-gradient(70vw 60vh at 0% 0%, color-mix(in srgb, var(--hue-lilac) 55%, transparent), transparent 70%),
+    radial-gradient(60vw 60vh at 100% 100%, color-mix(in srgb, var(--hue-sage) 45%, transparent), transparent 70%),
+    var(--bg);
+}
+.auth__orb {
+  position: absolute;
+  width: 56vmax;
+  height: 56vmax;
+  border-radius: 50%;
+  opacity: 0.75;
+  will-change: transform;
+  animation: orb-drift 26s ease-in-out infinite alternate;
+}
+.auth__orb--a {
+  top: -22vmax;
+  left: -12vmax;
+  background: radial-gradient(circle, var(--hue-lilac) 0%, transparent 62%);
+}
+.auth__orb--b {
+  top: 8vmax;
+  right: -20vmax;
+  background: radial-gradient(circle, var(--hue-rose) 0%, transparent 62%);
+  animation-duration: 32s;
+  animation-delay: -8s;
+}
+.auth__orb--c {
+  bottom: -26vmax;
+  left: 18vmax;
+  background: radial-gradient(circle, var(--hue-peach) 0%, transparent 60%);
+  opacity: 0.6;
+  animation-duration: 36s;
+  animation-delay: -16s;
+}
+@keyframes orb-drift {
+  0% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(4vmax, 3vmax, 0) scale(1.08);
+  }
+  100% {
+    transform: translate3d(-3vmax, 5vmax, 0) scale(0.96);
+  }
+}
+.auth__grain {
+  position: absolute;
+  inset: 0;
+  opacity: 0.07;
+  mix-blend-mode: multiply;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+}
+[data-theme="dark"] .auth__grain {
+  mix-blend-mode: screen;
+  opacity: 0.05;
+}
+
+.auth__top {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 18px 20px 0 24px;
+}
+.auth__logo {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 1.3rem;
+  color: var(--text);
+  text-decoration: none;
+}
+
+.auth__layout {
+  min-height: 100%;
+  width: min(1140px, 100%);
+  margin-inline: auto;
+  display: grid;
+  align-items: center;
+  justify-items: center;
+  gap: 56px;
+  padding: 92px 20px 48px;
+}
+.auth__story {
+  display: none;
+}
+@media (min-width: 960px) {
+  .auth__layout {
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
+    padding-inline: 48px;
+  }
+  .auth__story {
+    display: grid;
+    gap: 22px;
+    max-width: 520px;
+    justify-self: start;
+  }
+}
+.auth__kicker {
+  justify-self: start;
+  padding: 6px 12px;
+  border-radius: var(--radius-full);
+  background: var(--glass-bg);
+  border: 1px solid var(--glass-border);
+  box-shadow: 0 0 0 1px var(--glass-edge);
+  font-family: var(--font-heading);
+  font-size: 0.78rem;
+  font-weight: 650;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+.auth__headline {
+  font-family: var(--font-display);
+  font-weight: 520;
+  font-optical-sizing: auto;
+  font-size: clamp(2.6rem, 4.4vw, 3.9rem);
+  line-height: 1.02;
+  letter-spacing: -0.03em;
+  text-wrap: balance;
+}
+.auth__headline em {
+  font-style: italic;
+  font-weight: 460;
+  background: var(--brand-gradient);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+.auth__features {
+  list-style: none;
+  margin: 10px 0 0;
+  padding: 0;
+  display: grid;
+  gap: 16px;
+}
+.auth__feature {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+}
+.auth__feature-icon {
+  width: 42px;
+  height: 42px;
+  flex: 0 0 auto;
+  display: grid;
+  place-items: center;
+  border-radius: 14px;
+  background: var(--glass-bg);
+  border: 1px solid var(--glass-border);
+  box-shadow: var(--shadow-sm), 0 0 0 1px var(--glass-edge);
+  color: var(--accent);
+}
+.auth__feature-text {
+  display: grid;
+  gap: 2px;
+  padding-top: 2px;
+}
+.auth__feature-text strong {
+  font-family: var(--font-heading);
+  font-weight: 650;
+}
+.auth__feature-text span {
+  color: var(--text-muted);
+  font-size: 0.93rem;
+}
+
+.auth__card {
+  width: min(440px, 100%);
+  display: grid;
+  gap: 22px;
+  padding: 28px 28px 24px;
+  border-radius: 32px;
+}
+@media (min-width: 600px) {
+  .auth__card {
+    padding: 36px 36px 28px;
+  }
+}
+
+.auth__tabs {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  padding: 4px;
+  border-radius: var(--radius-full);
+  background: color-mix(in srgb, var(--surface-sunken) 80%, transparent);
+  box-shadow: inset 0 0 0 1px var(--border);
+}
+.auth__tabs-indicator {
+  position: absolute;
+  top: 4px;
+  bottom: 4px;
+  left: 4px;
+  width: calc(50% - 4px);
+  border-radius: var(--radius-full);
+  background: var(--surface);
+  box-shadow: var(--shadow-sm), var(--glass-highlight);
+  transition: transform var(--dur-slow) var(--ease-out);
+}
+.auth__tabs[data-mode="register"] .auth__tabs-indicator {
+  transform: translateX(100%);
+}
+.auth__tabs a {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  min-height: 38px;
+  border-radius: var(--radius-full);
+  font-family: var(--font-heading);
+  font-weight: 650;
+  font-size: 0.92rem;
+  color: var(--text-muted);
+  text-decoration: none;
+  transition: color var(--dur-base) var(--ease-out);
+}
+.auth__tabs a:hover,
+.auth__tabs a[aria-current="page"] {
+  color: var(--text);
+}
+
+.auth__heading {
+  display: grid;
+  gap: 6px;
+}
+.auth__title {
+  font-family: var(--font-display);
+  font-weight: 560;
+  font-optical-sizing: auto;
+  font-size: clamp(1.85rem, 4vw, 2.2rem);
+  line-height: 1.08;
+  letter-spacing: -0.025em;
+}
+.auth__subtitle {
+  color: var(--text-muted);
+}
+.auth__form {
+  display: grid;
+  gap: 22px;
+}
+.auth__fields {
+  display: grid;
+  gap: 16px;
+}
+.auth .input {
+  min-height: 48px;
+  background: color-mix(in srgb, var(--surface) 62%, transparent);
+}
+.auth .input:focus-visible {
+  background: var(--surface);
+}
+.auth__alt {
+  text-align: center;
+  font-size: 0.92rem;
+  color: var(--text-muted);
+}
+.auth__alt a {
+  color: var(--accent);
+  font-weight: 650;
+  text-decoration: none;
+  text-underline-offset: 3px;
+}
+.auth__alt a:hover {
+  text-decoration: underline;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .auth__orb,
+  .shell__main-scroll > *,
+  .modal__panel,
+  .modal::backdrop {
+    animation: none !important;
+  }
+}
+
+.icon-select__option,
+.color-select__option {
+  padding: 0;
+  min-width: 0;
+}
+
+/* =====================================================================
+ * Resto do app no mesmo idioma visual do login
+ * ===================================================================== */
+
+/* Ambiente um pouco mais presente dentro do app (ainda suave). */
+.shell::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(38vw 34vh at 18% 0%, color-mix(in srgb, var(--hue-lilac) 30%, transparent), transparent 70%),
+    radial-gradient(34vw 30vh at 100% 30%, color-mix(in srgb, var(--hue-rose) 18%, transparent), transparent 70%),
+    radial-gradient(40vw 34vh at 60% 100%, color-mix(in srgb, var(--hue-sage) 18%, transparent), transparent 70%);
+}
+.shell > * {
+  position: relative;
+  z-index: 1;
+}
+.shell > .dock,
+.shell > .pomodoro,
+.shell > .mobile-nav {
+  position: fixed;
+  z-index: 40;
+}
+.shell > .pomodoro {
+  z-index: 45;
+}
+
+/* Títulos de seção com a fonte de destaque. */
+.dash-section__title,
+.section-title,
+.panel-header h2,
+.list-pane__title-row h2,
+.catalog-group__title,
+.section-head h2 {
+  font-family: var(--font-display);
+  font-weight: 560;
+  letter-spacing: -0.015em;
+}
+.dash-section__title,
+.catalog-group__title {
+  font-size: 1.3rem;
+}
+
+/* Cabeçalho de boas-vindas (aluno e professor) vira um "hero" de vidro. */
+.dashboard > header,
+.page--wide > header:first-child:not(.catalog-header):not(.page-head) {
+  position: relative;
+  overflow: hidden;
+  padding: 28px 30px;
+  border-radius: var(--radius-xl);
+  background:
+    radial-gradient(60% 120% at 100% 0%, color-mix(in srgb, var(--hue-lilac) 45%, transparent), transparent 70%),
+    radial-gradient(50% 120% at 0% 100%, color-mix(in srgb, var(--hue-peach) 35%, transparent), transparent 70%),
+    var(--glass-bg);
+  border: 1px solid var(--glass-border);
+  box-shadow: var(--shadow-md), var(--glass-highlight), 0 0 0 1px var(--glass-edge);
+}
+.dashboard > header h1,
+.page--wide > header:first-child h1 {
+  font-size: clamp(1.9rem, 3.4vw, 2.6rem);
+}
+.dashboard > header .muted,
+.page--wide > header:first-child .muted {
+  margin-top: 6px;
+}
+
+/* Cartões: superfície levemente translúcida com brilho no topo. */
+.card,
+.catalog-card,
+.course-card,
+.resume-card,
+.quick-action,
+.section-card,
+.status-list li,
+.danger-zone__row {
+  background: color-mix(in srgb, var(--surface) 86%, transparent);
+}
+.resume-card {
+  background:
+    radial-gradient(120% 90% at 100% 0%, var(--accent-soft), transparent 60%),
+    color-mix(in srgb, var(--surface) 86%, transparent);
+}
+
+/* Ícones de nível (formação, módulo, curso) com leve degradê. */
+.level--course,
+.level--module {
+  background: linear-gradient(145deg, var(--shape-bg), color-mix(in srgb, var(--shape-bg) 55%, transparent));
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35);
+}
+.state-fill__icon,
+.quick-action__icon,
+.section-card__icon,
+.role-icon {
+  background: linear-gradient(145deg, var(--accent-soft), color-mix(in srgb, var(--hue-lilac) 22%, transparent));
+}
+
+/* Progresso: preenchimento por transform (sem layout) e com degradê. */
+.progress {
+  background: color-mix(in srgb, var(--text) 8%, transparent);
+}
+.progress__fill {
+  width: 100%;
+  transform: scaleX(0);
+  transform-origin: left center;
+  border-radius: 0;
+  background: var(--brand-gradient);
+}
+.progress[data-complete="true"] .progress__fill {
+  background: var(--success-solid);
+}
+
+/* Filtros e abas: estado ativo com a cor da marca, não preto. */
+.filter-chip:not(.filter-chip--category)[aria-pressed="true"] {
+  background: var(--brand-gradient);
+  border-color: transparent;
+  color: var(--brand-ink);
+}
+.filter-chip {
+  background: color-mix(in srgb, var(--surface) 80%, transparent);
+}
+.segmented-tabs,
+.segmented,
+.view-toggle {
+  background: color-mix(in srgb, var(--surface-sunken) 80%, transparent);
+  box-shadow: inset 0 0 0 1px var(--border);
+}
+.segmented-tabs__indicator,
+.segmented__item[aria-selected="true"],
+.view-toggle__btn[aria-pressed="true"] {
+  background: var(--surface);
+  box-shadow: var(--shadow-sm), var(--glass-highlight);
+}
+
+/* Lista lateral: itens ativos com o mesmo vidro do menu. */
+.lesson-list__item[aria-current="page"],
+.admin-list__item[aria-current="page"],
+.filter-item[aria-current="true"] {
+  background: var(--glass-strong);
+  box-shadow: var(--shadow-sm), var(--glass-highlight);
+}
+.lesson-list__item,
+.admin-list__item,
+.filter-item,
+.sidebar__link,
+.order-list__item {
+  transition:
+    background-color var(--dur-base) var(--ease-out),
+    color var(--dur-base) var(--ease-out),
+    border-color var(--dur-base) var(--ease-out),
+    box-shadow var(--dur-base) var(--ease-out);
+}
+
+/* Perfil e busca da barra lateral em vidro. */
+.sidebar__profile,
+.sidebar-search__input {
+  background: var(--glass-bg);
+  border-color: var(--glass-border);
+  box-shadow: var(--glass-highlight), 0 0 0 1px var(--glass-edge);
+}
+
+/* Trilha: nó atual com a marca. */
+.trail__item[data-current="true"] .trail__node {
+  background: var(--brand-gradient);
+  border-color: transparent;
+}
+
+/* Dock e barras flutuantes com o vidro padrão. */
+.dock,
+.mobile-nav {
+  box-shadow: var(--glass-shadow), var(--glass-highlight), 0 0 0 1px var(--glass-edge);
+}
+
+/* Ícones de nível com categoria: as cores vêm inline (claras), então no
+   tema escuro derivamos o fundo da cor da categoria. Antes apareciam
+   círculos claros no modo noite. */
+.level {
+  --shape-tint: var(--shape-bg);
+}
+[data-theme="dark"] .level--category {
+  --shape-tint: color-mix(in srgb, var(--shape-fg) 22%, var(--surface));
+}
+.level--course,
+.level--module {
+  background: linear-gradient(145deg, var(--shape-tint), color-mix(in srgb, var(--shape-tint) 60%, transparent));
+}
+.level__hex {
+  color: var(--shape-tint);
+}
+[data-theme="dark"] .level--course,
+[data-theme="dark"] .level--module {
+  box-shadow: inset 0 1px 0 rgba(230, 226, 218, 0.06);
+}

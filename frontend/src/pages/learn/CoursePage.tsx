@@ -12,7 +12,6 @@ import { useQuery } from "../../hooks/useQuery";
 import { AppShell, useShell } from "../../layout/AppShell";
 import { useExportable } from "../../layout/ExportContext";
 import { useToast } from "../../toast/ToastContext";
-import { isValidationError } from "../../api/client";
 import { LoadingState } from "../../components/StateViews";
 import { invalidateQueries } from "../../lib/queryCache";
 import { isNotFoundError } from "../../api/client";
@@ -47,7 +46,7 @@ export function CoursePage() {
         ) : null
       }
     >
-      {course.error !== null && <FormErrors error={course.error} />}
+      {course.error !== null && <FormErrors error={course.error} onRetry={() => void course.reload()} />}
       {data && !data.enrollment.isEnrolled && (
         <CourseLanding course={data} backTo={upTarget(data, fromModule)} onEnrollmentChange={() => void course.reload()} />
       )}
@@ -271,14 +270,13 @@ function LessonReader({
   });
   const [data, setData] = useState<LearnLesson | null>(null);
   const [busy, setBusy] = useState(false);
-  const [error, setError] = useState<unknown>(null);
   const toast = useToast();
 
   useEffect(() => setData(lesson.data), [lesson.data]);
   useExportable(data?.title, data?.contentMd);
 
   if (isNotFoundError(lesson.error)) return <NotFoundPage inline what={{ singular: "aula", article: "a" }} />;
-  if (lesson.error !== null) return <FormErrors error={lesson.error} />;
+  if (lesson.error !== null) return <FormErrors error={lesson.error} onRetry={() => void lesson.reload()} />;
   if (!data) return <LoadingState label="Abrindo a aula…" />;
 
   const query = fromModule ? `?from=${fromModule}` : "";
@@ -286,7 +284,6 @@ function LessonReader({
 
   const toggle = async (andGoNext: boolean) => {
     setBusy(true);
-    setError(null);
     try {
       const result = data.isCompleted ? await learnApi.uncomplete(data.id) : await learnApi.complete(data.id);
       const next = { ...data, isCompleted: result.isCompleted };
@@ -306,33 +303,31 @@ function LessonReader({
       if (andGoNext && result.isCompleted && data.nextId) go(data.nextId);
     } catch (err) {
       toast.error(err);
-      setError(isValidationError(err) ? err : null);
     } finally {
       setBusy(false);
     }
   };
 
   return (
-    <>
+    <div className="reader">
       <BackButton to={up.to} label={up.label}>
         <button type="button" className="btn btn--ghost mobile-only" onClick={showList}>
           Ver aulas
         </button>
       </BackButton>
 
-      <header className="course-header no-print">
+      <header className="reader__head no-print">
         <LevelShape level="course" icon={BookOpenText} size={44} />
-        <div className="course-header__text">
-          <span className="eyebrow">
-            {data.course.title} · {data.position} de {data.total}
+        <div className="reader__head-text">
+          <span className="eyebrow">{data.course.title}</span>
+          <span className="reader__pos">
+            Aula {data.position} de {data.total}
           </span>
         </div>
-        <ProgressRing value={data.position / data.total} size={56} stroke={6} label="Posição no curso" />
+        <ProgressRing value={data.position / data.total} size={52} stroke={5} label="Posição no curso" />
       </header>
 
       <MarkdownRenderer markdown={data.contentMd} />
-
-      <FormErrors error={error} />
 
       <footer className="lesson-footer no-print">
         <button type="button" className="btn btn--ghost" disabled={!data.prevId} onClick={() => data.prevId && go(data.prevId)}>
@@ -351,20 +346,20 @@ function LessonReader({
           )}
         </div>
 
-        <button type="button" className="btn btn--ghost" disabled={!data.nextId} onClick={() => data.nextId && go(data.nextId)}>
-          Próximo <ArrowRight size={18} />
-        </button>
+        {data.nextId ? (
+          <button type="button" className="btn btn--ghost" onClick={() => data.nextId && go(data.nextId)}>
+            Próximo <ArrowRight size={18} />
+          </button>
+        ) : data.isCompleted ? (
+          <Link to={up.to} className="btn btn--ghost">
+            {up.label} <ArrowRight size={18} />
+          </Link>
+        ) : (
+          <button type="button" className="btn btn--ghost" disabled>
+            Próximo <ArrowRight size={18} />
+          </button>
+        )}
       </footer>
-
-      {data.isCompleted && !data.nextId && <LastLessonHint />}
-    </>
-  );
-}
-
-function LastLessonHint() {
-  return (
-    <p className="notice no-print" style={{ marginTop: 20 }}>
-      Última aula do curso. Volte à trilha do módulo para ver o que desbloqueou.
-    </p>
+    </div>
   );
 }

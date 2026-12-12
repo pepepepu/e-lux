@@ -72,7 +72,7 @@
   font-family: var(--font-heading);
   font-weight: 600;
   font-size: 0.94rem;
-  transition: background-color 0.2s ease, color 0.2s ease;
+  transition: background-color var(--dur-base) var(--ease-out), color var(--dur-base) var(--ease-out);
 }
 .sidebar__link:hover {
   background: var(--accent-soft);
@@ -607,7 +607,7 @@
   font-family: var(--font-heading);
   font-weight: 600;
   font-size: 0.8rem;
-  transition: color 0.2s ease;
+  transition: color var(--dur-base) var(--ease-out);
 }
 .segmented-tabs__item[aria-selected="true"] {
   color: var(--text);

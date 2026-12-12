@@ -1,5 +1,5 @@
 import { Archive, ArrowCounterClockwise, Trash } from "@phosphor-icons/react";
-import { useState } from "react";
+import { useConfirm } from "../../dialog/ConfirmContext";
 
 export function DangerZone({
   isArchived,
@@ -14,7 +14,19 @@ export function DangerZone({
   onToggleArchive: () => void;
   onDelete: () => void;
 }) {
-  const [confirming, setConfirming] = useState(false);
+  const confirm = useConfirm();
+
+  const askDelete = async () => {
+    const ok = await confirm({
+      title: "Excluir de vez?",
+      description: deleteWarning,
+      confirmLabel: "Excluir de vez",
+      cancelLabel: "Cancelar",
+      tone: "danger",
+      icon: Trash,
+    });
+    if (ok) onDelete();
+  };
 
   return (
     <section className="danger-zone">
@@ -38,20 +50,9 @@ export function DangerZone({
           <strong>Excluir</strong>
           <p className="muted">{deleteWarning}</p>
         </div>
-        {confirming ? (
-          <div className="danger-zone__confirm">
-            <button type="button" className="btn btn--ghost" onClick={() => setConfirming(false)} disabled={busy}>
-              Cancelar
-            </button>
-            <button type="button" className="btn btn--danger" onClick={onDelete} disabled={busy}>
-              <Trash size={18} /> Excluir de vez
-            </button>
-          </div>
-        ) : (
-          <button type="button" className="btn btn--danger-outline" onClick={() => setConfirming(true)} disabled={busy}>
-            <Trash size={18} /> Excluir
-          </button>
-        )}
+        <button type="button" className="btn btn--danger-outline" onClick={() => void askDelete()} disabled={busy}>
+          <Trash size={18} /> Excluir
+        </button>
       </div>
     </section>
   );

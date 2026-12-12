@@ -10,7 +10,7 @@ import {
 } from "@phosphor-icons/react";
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type PointerEvent } from "react";
 import { IconButton } from "../components/IconButton";
-import { dur, gsap, useGSAP } from "../lib/motion";
+import { dur, gsap, useGSAP, DURATION, EASE, RISE, STAGGER } from "../lib/motion";
 import { readStorage, writeStorage } from "../lib/storage";
 import { useToast } from "../toast/ToastContext";
 
@@ -58,7 +58,6 @@ export function Pomodoro({ onClose }: { onClose: () => void }) {
   const [dragging, setDragging] = useState(false);
 
   const rootRef = useRef<HTMLDivElement>(null);
-  const noticeRef = useRef<HTMLParagraphElement>(null);
   const endAt = useRef(0);
   const remainingRef = useRef(remaining);
   remainingRef.current = remaining;
@@ -124,8 +123,8 @@ export function Pomodoro({ onClose }: { onClose: () => void }) {
         width: next.w,
         height: next.h,
         borderRadius: next.radius,
-        duration: 0.42,
-        ease: "power3.inOut",
+        duration: DURATION.slow,
+        ease: EASE.inOut,
         clearProps: "width,height,borderRadius,overflow",
         onComplete: keepInside,
       },
@@ -142,10 +141,10 @@ export function Pomodoro({ onClose }: { onClose: () => void }) {
         {
           autoAlpha: 1,
           y: 0,
-          duration: 0.28,
+          duration: DURATION.base,
           delay: switchedMode ? 0.14 : 0.1,
-          stagger: 0.03,
-          ease: "power2.out",
+          stagger: STAGGER / 2,
+          ease: EASE.out,
           clearProps: "opacity,visibility,transform",
         },
       );
@@ -154,7 +153,7 @@ export function Pomodoro({ onClose }: { onClose: () => void }) {
 
   useGSAP(
     () => {
-      gsap.from(rootRef.current, { y: 16, scale: 0.96, autoAlpha: 0, duration: dur(0.35), ease: "power3.out" });
+      gsap.from(rootRef.current, { y: RISE, scale: 0.96, autoAlpha: 0, duration: dur(DURATION.enter), ease: EASE.out });
     },
     { scope: rootRef },
   );
@@ -162,16 +161,15 @@ export function Pomodoro({ onClose }: { onClose: () => void }) {
   useGSAP(
     () => {
       if (!finished || !rootRef.current) return;
-      if (noticeRef.current) gsap.from(noticeRef.current, { autoAlpha: 0, y: 6, duration: dur(0.3) });
       gsap.fromTo(
         rootRef.current,
-        { boxShadow: "0 0 0 0 rgba(16, 185, 129, 0)" },
+        { boxShadow: "0 0 0 0 rgba(106, 154, 118, 0)" },
         {
-          boxShadow: "0 0 0 8px rgba(16, 185, 129, 0.18)",
+          boxShadow: "0 0 0 8px rgba(106, 154, 118, 0.22)",
           duration: dur(0.9),
           yoyo: true,
           repeat: 3,
-          ease: "sine.inOut",
+          ease: EASE.ambient,
           clearProps: "boxShadow",
         },
       );
@@ -329,11 +327,6 @@ export function Pomodoro({ onClose }: { onClose: () => void }) {
             </div>
           )}
 
-          {finished && (
-            <p ref={noticeRef} className="pomodoro__notice" role="status">
-              {DONE_MESSAGE[finished]}
-            </p>
-          )}
         </>
       )}
     </div>

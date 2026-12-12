@@ -10,11 +10,13 @@ import { StudyModesProvider } from "./layout/StudyModesContext";
 import "./lib/motion";
 import { ThemeProvider } from "./theme/ThemeContext";
 import { ToastProvider } from "./toast/ToastContext";
+import { ConfirmProvider } from "./dialog/ConfirmContext";
 
 import "./styles/tokens.css";
 import "./styles/base.css";
 import "./styles/shell.css";
 import "./styles/components.css";
+import "./styles/premium.css";
 import "./styles/markdown.css";
 import "./styles/print.css";
 
@@ -29,6 +31,7 @@ createRoot(document.getElementById("root")!).render(
   <StrictMode>
     <ThemeProvider>
       <ToastProvider>
+        <ConfirmProvider>
         <HashRouter>
           <RouteErrorBoundary>
             <AuthProvider>
@@ -42,6 +45,7 @@ createRoot(document.getElementById("root")!).render(
             </AuthProvider>
           </RouteErrorBoundary>
         </HashRouter>
+        </ConfirmProvider>
       </ToastProvider>
     </ThemeProvider>
   </StrictMode>,

@@ -1,5 +1,5 @@
 import { useLayoutEffect, useRef } from "react";
-import { dur, gsap } from "../lib/motion";
+import { dur, gsap, DURATION, EASE } from "../lib/motion";
 
 export type SegmentOption<T extends string> = { value: T; label: string; count?: number };
 
@@ -28,7 +28,7 @@ export function SegmentedTabs<T extends string>({
     if (!active) return;
     const target = { x: active.offsetLeft, width: active.offsetWidth };
     if (animate) {
-      gsap.to(indicator, { ...target, duration: dur(0.4), ease: "power3.out", overwrite: true });
+      gsap.to(indicator, { ...target, duration: dur(DURATION.slow), ease: EASE.inOut, overwrite: true });
     } else {
       gsap.set(indicator, { ...target, overwrite: true });
     }

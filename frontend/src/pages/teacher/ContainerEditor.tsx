@@ -1,7 +1,7 @@
 import { Archive, ArrowCounterClockwise, ArrowLeft, FloppyDisk, PencilSimple, Trash, X } from "@phosphor-icons/react";
 import { useEffect, useState, type FormEvent } from "react";
 import { adminApi, type AdminContainerDetail, type ChildRef, type ContainerKind } from "../../api/admin";
-import { isNotFoundError, isValidationError } from "../../api/client";
+import { isNotFoundError } from "../../api/client";
 import { CategoryBadges } from "../../components/CategoryBadge";
 import { FormErrors } from "../../components/FormErrors";
 import { LevelShape } from "../../components/LevelShape";
@@ -15,6 +15,7 @@ import { useQuery } from "../../hooks/useQuery";
 import { useShell } from "../../layout/AppShell";
 import { cleanText } from "../../lib/sanitize";
 import { useToast } from "../../toast/ToastContext";
+import { useConfirm } from "../../dialog/ConfirmContext";
 import { KIND_META } from "./teacherMeta";
 import { NotFoundPage } from "../NotFoundPage";
 
@@ -48,6 +49,7 @@ export function ContainerEditor({
   const isNew = id === "new";
   const { showList } = useShell();
   const toast = useToast();
+  const confirm = useConfirm();
 
   const detail = useQuery(isNew ? null : `admin:detail:${kind}:${id}`, () => adminApi.get(kind, id));
   const categories = useQuery("admin:categories", () => adminApi.categories.list());
@@ -57,7 +59,6 @@ export function ContainerEditor({
   const [order, setOrder] = useState<ChildRef[]>([]);
   const [busy, setBusy] = useState(false);
   const [importedDuringEdit, setImportedDuringEdit] = useState(false);
-  const [error, setError] = useState<unknown>(null);
 
   const current = detail.data;
 
@@ -79,12 +80,10 @@ export function ContainerEditor({
 
   const run = async (action: () => Promise<void>) => {
     setBusy(true);
-    setError(null);
     try {
       await action();
     } catch (err) {
       toast.error(err);
-      setError(isValidationError(err) ? err : null);
     } finally {
       setBusy(false);
     }
@@ -134,7 +133,6 @@ export function ContainerEditor({
       setOrder(current.children);
     }
     setImportedDuringEdit(false);
-    setError(null);
     setEditing(false);
   };
 
@@ -154,7 +152,14 @@ export function ContainerEditor({
       onDeleted();
     });
 
-  const confirmLeave = () => !dirty || window.confirm("Há alterações não salvas. Sair mesmo assim?");
+  const confirmLeave = () =>
+    confirm({
+      title: "Sair sem salvar?",
+      description: "Há alterações não salvas neste curso. Se sair agora, elas serão descartadas.",
+      confirmLabel: "Descartar e sair",
+      cancelLabel: "Continuar editando",
+      tone: "danger",
+    });
 
   if (!isNew && detail.loading && !current)
     return (
@@ -170,7 +175,7 @@ export function ContainerEditor({
         back={{ to: `/teacher/${kind}`, label: `Voltar para ${meta.title.toLowerCase()}` }}
       />
     );
-  if (!isNew && detail.error !== null && !current) return <FormErrors error={detail.error} />;
+  if (!isNew && detail.error !== null && !current) return <FormErrors error={detail.error} onRetry={() => void detail.reload()} />;
 
   const hasLessons = kind === "courses" && order.some((c) => !c.isArchived);
   const publishBlocked = kind === "courses" && !form.isPublished && (isNew || !hasLessons);
@@ -273,7 +278,6 @@ export function ContainerEditor({
             }
           />
 
-          <FormErrors error={error} />
           <button type="submit" hidden aria-hidden="true" tabIndex={-1} />
         </form>
       ) : (
@@ -315,6 +319,7 @@ export function ContainerEditor({
           order={order}
           onOrderChange={setOrder}
           editable={editing}
+          needsLeaveConfirm={dirty}
           confirmLeave={confirmLeave}
           onImported={(updated) => {
             setOrder((prev) => [

@@ -1,6 +1,6 @@
 import { ArrowDown, ArrowUp, FileArrowUp, PencilSimple, Plus } from "@phosphor-icons/react";
 import { useRef, useState, type ChangeEvent, type MouseEvent } from "react";
-import { Link } from "react-router";
+import { Link, useNavigate } from "react-router";
 import { adminApi, type AdminContainerDetail, type ChildRef } from "../../api/admin";
 import { readMarkdownFile } from "../../lib/markdownImport";
 import { cleanText } from "../../lib/sanitize";
@@ -20,6 +20,7 @@ export function LessonsManager({
   onOrderChange,
   editable,
   onImported,
+  needsLeaveConfirm,
   confirmLeave,
 }: {
   courseId: string;
@@ -27,9 +28,11 @@ export function LessonsManager({
   onOrderChange: (order: ChildRef[]) => void;
   editable: boolean;
   onImported: (detail: AdminContainerDetail) => void;
-  confirmLeave: () => boolean;
+  needsLeaveConfirm: boolean;
+  confirmLeave: () => Promise<boolean>;
 }) {
   const toast = useToast();
+  const navigate = useNavigate();
   const [importStatus, setImportStatus] = useState<string | null>(null);
   const fileRef = useRef<HTMLInputElement>(null);
 
@@ -83,8 +86,14 @@ export function LessonsManager({
     }
   };
 
-  const guard = (event: MouseEvent) => {
-    if (!confirmLeave()) event.preventDefault();
+  const guard = (event: MouseEvent<HTMLAnchorElement>) => {
+    if (!needsLeaveConfirm || event.metaKey || event.ctrlKey || event.shiftKey) return;
+    event.preventDefault();
+    const href = event.currentTarget.getAttribute("href") ?? "";
+    const to = href.startsWith("#") ? href.slice(1) : href;
+    void confirmLeave().then((ok) => {
+      if (ok) navigate(to);
+    });
   };
 
   return (

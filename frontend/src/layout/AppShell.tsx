@@ -3,7 +3,7 @@ import { createContext, useContext, useEffect, useMemo, useRef, useState, type R
 import { useAuth } from "../auth/useAuth";
 import { IconButton } from "../components/IconButton";
 import { DESKTOP_QUERY, useMediaQuery } from "../hooks/useMediaQuery";
-import { dur, gsap, useGSAP } from "../lib/motion";
+import { DURATION, dur, EASE, gsap, useGSAP } from "../lib/motion";
 import { Dock } from "./Dock";
 import { useExportContext } from "./ExportContext";
 import { MobileNav } from "./MobileNav";
@@ -80,7 +80,7 @@ export function AppShell({ list, children, initialMobilePane = "list", listScrol
         return;
       }
 
-      const duration = firstRun.current ? 0 : dur(0.5);
+      const duration = firstRun.current ? 0 : dur(DURATION.slow);
       firstRun.current = false;
 
       panels.forEach(([el, visible, width]) => {
@@ -89,7 +89,7 @@ export function AppShell({ list, children, initialMobilePane = "list", listScrol
           width: visible ? width : 0,
           autoAlpha: visible ? 1 : 0,
           duration,
-          ease: "power3.inOut",
+          ease: EASE.inOut,
           overwrite: "auto",
         });
       });

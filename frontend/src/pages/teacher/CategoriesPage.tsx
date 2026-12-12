@@ -1,10 +1,8 @@
 import { Check, PencilSimple, Plus, Tag, Trash, X } from "@phosphor-icons/react";
 import { useState, type CSSProperties, type FormEvent } from "react";
 import { adminApi, type AdminCategory } from "../../api/admin";
-import { isValidationError } from "../../api/client";
 import { CategoryBadge } from "../../components/CategoryBadge";
 import { categoryStyle } from "../../components/categories";
-import { FormErrors } from "../../components/FormErrors";
 import { IconButton } from "../../components/IconButton";
 import { EmptyState, LoadingState } from "../../components/StateViews";
 import { ColorPicker } from "../../components/teacher/ColorPicker";
@@ -13,6 +11,7 @@ import { useQuery } from "../../hooks/useQuery";
 import { AppShell } from "../../layout/AppShell";
 import { cleanText } from "../../lib/sanitize";
 import { useToast } from "../../toast/ToastContext";
+import { useConfirm } from "../../dialog/ConfirmContext";
 
 export function CategoriesPage() {
   const list = useQuery("admin:categories", () => adminApi.categories.list());
@@ -20,7 +19,6 @@ export function CategoriesPage() {
   const [name, setName] = useState("");
   const [icon, setIcon] = useState<string | null>(null);
   const [color, setColor] = useState<string | null>(null);
-  const [error, setError] = useState<unknown>(null);
   const [creating, setCreating] = useState(false);
   const [formOpen, setFormOpen] = useState(false);
 
@@ -30,18 +28,15 @@ export function CategoriesPage() {
     setName("");
     setIcon(null);
     setColor(null);
-    setError(null);
   };
 
   const run = async (action: () => Promise<unknown>, success: string) => {
-    setError(null);
     try {
       await action();
       await list.reload();
       toast.success(success);
     } catch (err) {
       toast.error(err);
-      setError(isValidationError(err) ? err : null);
       throw err;
     }
   };
@@ -108,7 +103,6 @@ export function CategoriesPage() {
             <div className="category-form__preview muted" aria-hidden="true">
               Prévia <CategoryBadge slug="" name={cleanText(name) || "Nova categoria"} icon={icon} color={color} />
             </div>
-            <FormErrors error={error} />
           </form>
         )}
 
@@ -161,7 +155,7 @@ function CategoryRow({
   onDelete: () => Promise<unknown>;
 }) {
   const [editing, setEditing] = useState(false);
-  const [confirming, setConfirming] = useState(false);
+  const confirm = useConfirm();
   const [name, setName] = useState(category.name);
   const [icon, setIcon] = useState<string | null>(category.icon);
   const [color, setColor] = useState<string | null>(category.color);
@@ -185,6 +179,20 @@ function CategoryRow({
   };
 
   const style = categoryStyle(category);
+
+  const askDelete = async () => {
+    const usage = category.usage ?? 0;
+    const ok = await confirm({
+      title: `Excluir a categoria “${category.name}”?`,
+      description: usage
+        ? `Ela sai de ${usage} ${usage === 1 ? "item" : "itens"} que a usam hoje. Não dá para desfazer.`
+        : "Nenhum item usa esta categoria. Não dá para desfazer.",
+      confirmLabel: "Excluir categoria",
+      tone: "danger",
+      icon: Trash,
+    });
+    if (ok) await onDelete();
+  };
 
   if (editing) {
     return (
@@ -225,25 +233,12 @@ function CategoryRow({
         <span className="muted">{category.usage ?? 0} em uso</span>
       </span>
       <span className="order-list__actions">
-        {confirming ? (
-          <>
-            <button type="button" className="btn btn--danger" onClick={() => void onDelete()}>
-              Excluir{category.usage ? ` (sai de ${category.usage} itens)` : ""}
-            </button>
-            <IconButton label="Cancelar" size="sm" onClick={() => setConfirming(false)}>
-              <X size={16} />
-            </IconButton>
-          </>
-        ) : (
-          <>
-            <IconButton label="Editar nome, cor e ícone" size="sm" onClick={startEditing}>
-              <PencilSimple size={16} />
-            </IconButton>
-            <IconButton label="Excluir" size="sm" onClick={() => setConfirming(true)}>
-              <Trash size={16} />
-            </IconButton>
-          </>
-        )}
+        <IconButton label="Editar nome, cor e ícone" size="sm" onClick={startEditing}>
+          <PencilSimple size={16} />
+        </IconButton>
+        <IconButton label="Excluir" size="sm" onClick={() => void askDelete()}>
+          <Trash size={16} />
+        </IconButton>
       </span>
     </li>
   );

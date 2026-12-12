@@ -1,23 +1,38 @@
-import { ArrowRight, Moon, Sun } from "@phosphor-icons/react";
+import { ArrowRight, BookOpenText, Envelope, Lock, Moon, Path, Sun, Timer, User } from "@phosphor-icons/react";
 import { useRef, useState, type FormEvent } from "react";
 import { Link, Navigate, useLocation, useNavigate } from "react-router";
 import { safeRedirect } from "../../auth/redirect";
 import { useAuth } from "../../auth/useAuth";
-import { FormErrors } from "../../components/FormErrors";
 import { IconButton } from "../../components/IconButton";
 import { PasswordInput } from "../../components/PasswordInput";
 import { LogoMark } from "../../layout/Logo";
-import { dur, gsap, useGSAP } from "../../lib/motion";
+import { enterFrom, gsap, RISE, STAGGER, stagger, useGSAP } from "../../lib/motion";
 import { cleanEmail, cleanText } from "../../lib/sanitize";
 import { useTheme } from "../../theme/ThemeContext";
 import { useToast } from "../../toast/ToastContext";
 
 type Mode = "login" | "register";
 
-const COPY: Record<Mode, { title: string; submit: string; busy: string }> = {
-  login: { title: "Olá, entre na sua conta", submit: "Entrar", busy: "Entrando..." },
-  register: { title: "Bem-vindo, crie sua conta", submit: "Criar conta", busy: "Criando..." },
+const COPY: Record<Mode, { title: string; subtitle: string; submit: string; busy: string }> = {
+  login: {
+    title: "Que bom te ver de novo",
+    subtitle: "Entre para continuar de onde parou.",
+    submit: "Entrar",
+    busy: "Entrando…",
+  },
+  register: {
+    title: "Comece a estudar hoje",
+    subtitle: "Crie sua conta em menos de um minuto.",
+    submit: "Criar conta",
+    busy: "Criando…",
+  },
 };
+
+const FEATURES = [
+  { icon: Path, title: "Trilhas com começo, meio e fim", text: "Formações, módulos e cursos em ordem." },
+  { icon: BookOpenText, title: "Leitura confortável", text: "Aulas em Markdown, feitas para ler sem cansar." },
+  { icon: Timer, title: "Foco de verdade", text: "Pomodoro e modo foco a um clique." },
+];
 
 export function AuthScreen({ mode }: { mode: Mode }) {
   const { user, login, register } = useAuth();
@@ -30,29 +45,28 @@ export function AuthScreen({ mode }: { mode: Mode }) {
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const [error, setError] = useState<unknown>(null);
   const [submitting, setSubmitting] = useState(false);
 
-  const cardRef = useRef<HTMLDivElement>(null);
+  const rootRef = useRef<HTMLDivElement>(null);
+
   useGSAP(
     () => {
-      gsap.from(".auth__reveal", {
-        y: 14,
-        autoAlpha: 0,
-        duration: dur(0.5),
-        stagger: dur(0.06),
-        ease: "power3.out",
-        clearProps: "transform,opacity,visibility",
-      });
+      gsap.from(".auth__reveal", enterFrom({ stagger: stagger(STAGGER * 1.4) }));
     },
-    { scope: cardRef, dependencies: [mode] },
+    { scope: rootRef },
+  );
+
+  useGSAP(
+    () => {
+      gsap.from(".auth__fields > *, .auth__heading > *", enterFrom({ y: RISE / 2, stagger: stagger(STAGGER) }));
+    },
+    { scope: rootRef, dependencies: [mode], revertOnUpdate: true },
   );
 
   if (user) return <Navigate to={safeRedirect(from, user.role)} replace />;
 
   async function handleSubmit(event: FormEvent) {
     event.preventDefault();
-    setError(null);
     setSubmitting(true);
     try {
       const safeEmail = cleanEmail(email);
@@ -64,7 +78,7 @@ export function AuthScreen({ mode }: { mode: Mode }) {
       toast.success(mode === "login" ? `Olá de novo, ${first}!` : `Conta criada. Bem-vindo, ${first}!`);
       navigate(safeRedirect(from, signedIn.role), { replace: true });
     } catch (err) {
-      setError(err);
+      toast.error(err);
     } finally {
       setSubmitting(false);
     }
@@ -73,80 +87,128 @@ export function AuthScreen({ mode }: { mode: Mode }) {
   const copy = COPY[mode];
 
   return (
-    <div className="auth scroll-area">
-      <Link to="/login" className="auth__logo" aria-label="e-lux">
-        <LogoMark />
-        <span>e-lux</span>
-      </Link>
-
-      <div className="auth__theme">
-        <IconButton label={theme === "dark" ? "Usar tema claro" : "Usar tema escuro"} onClick={toggleTheme}>
-          {theme === "dark" ? <Sun size={20} /> : <Moon size={20} />}
-        </IconButton>
+    <div ref={rootRef} className="auth scroll-area">
+      <div className="auth__backdrop" aria-hidden="true">
+        <span className="auth__orb auth__orb--a" />
+        <span className="auth__orb auth__orb--b" />
+        <span className="auth__orb auth__orb--c" />
+        <span className="auth__grain" />
       </div>
 
-      <div ref={cardRef} className="auth__card">
-        <h1 className="auth__title auth__reveal">{copy.title}</h1>
+      <header className="auth__top">
+        <Link to="/login" className="auth__logo" aria-label="e-lux">
+          <LogoMark />
+          <span>e-lux</span>
+        </Link>
+        <IconButton glass label={theme === "dark" ? "Usar tema claro" : "Usar tema escuro"} onClick={toggleTheme}>
+          {theme === "dark" ? <Sun size={20} /> : <Moon size={20} />}
+        </IconButton>
+      </header>
 
-        <p className="auth__switch auth__reveal">
-          <Link to="/login" replace state={location.state} aria-current={mode === "login" ? "page" : undefined}>
-            Já tenho conta
-          </Link>
-          <span aria-hidden="true">/</span>
-          <Link to="/register" replace state={location.state} aria-current={mode === "register" ? "page" : undefined}>
-            Criar nova
-          </Link>
-        </p>
+      <div className="auth__layout">
+        <section className="auth__story" aria-label="Sobre a plataforma">
+          <span className="auth__kicker auth__reveal">Plataforma de estudos</span>
+          <p className="auth__headline auth__reveal">
+            Aprender com calma, <em>um passo de cada vez.</em>
+          </p>
+          <ul className="auth__features">
+            {FEATURES.map(({ icon: Icon, title, text }) => (
+              <li key={title} className="auth__feature auth__reveal">
+                <span className="auth__feature-icon" aria-hidden="true">
+                  <Icon size={20} weight="duotone" />
+                </span>
+                <span className="auth__feature-text">
+                  <strong>{title}</strong>
+                  <span>{text}</span>
+                </span>
+              </li>
+            ))}
+          </ul>
+        </section>
 
-        <form className="auth__form auth__reveal" onSubmit={handleSubmit}>
-          {mode === "register" && (
-            <label className="field">
-              <span className="field__label">Nome</span>
-              <input
-                className="input"
-                value={name}
-                onChange={(e) => setName(e.target.value)}
-                onBlur={() => setName((v) => cleanText(v))}
-                autoComplete="name"
-                minLength={2}
-                maxLength={100}
+        <div className="auth__card glass-panel auth__reveal">
+          <nav className="auth__tabs" data-mode={mode} aria-label="Entrar ou criar conta">
+            <span className="auth__tabs-indicator" aria-hidden="true" />
+            <Link to="/login" replace state={location.state} aria-current={mode === "login" ? "page" : undefined}>
+              Entrar
+            </Link>
+            <Link to="/register" replace state={location.state} aria-current={mode === "register" ? "page" : undefined}>
+              Criar conta
+            </Link>
+          </nav>
+
+          <div className="auth__heading">
+            <h1 className="auth__title">{copy.title}</h1>
+            <p className="auth__subtitle">{copy.subtitle}</p>
+          </div>
+
+          <form className="auth__form" onSubmit={handleSubmit}>
+            <div className="auth__fields">
+              {mode === "register" && (
+                <label className="field">
+                  <span className="field__label">Nome</span>
+                  <span className="input-wrap input-wrap--icon">
+                    <User className="input-wrap__icon" size={18} aria-hidden="true" />
+                    <input
+                      className="input"
+                      value={name}
+                      onChange={(e) => setName(e.target.value)}
+                      onBlur={() => setName((v) => cleanText(v))}
+                      autoComplete="name"
+                      placeholder="Como podemos te chamar?"
+                      minLength={2}
+                      maxLength={100}
+                      required
+                    />
+                  </span>
+                </label>
+              )}
+
+              <label className="field">
+                <span className="field__label">E-mail</span>
+                <span className="input-wrap input-wrap--icon">
+                  <Envelope className="input-wrap__icon" size={18} aria-hidden="true" />
+                  <input
+                    className="input"
+                    type="email"
+                    inputMode="email"
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
+                    onBlur={() => setEmail((v) => cleanEmail(v))}
+                    autoComplete="email"
+                    placeholder="voce@email.com"
+                    maxLength={254}
+                    required
+                  />
+                </span>
+              </label>
+
+              <PasswordInput
+                label={mode === "register" ? "Senha (mínimo 8 caracteres)" : "Senha"}
+                icon={Lock}
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                autoComplete={mode === "register" ? "new-password" : "current-password"}
+                placeholder={mode === "register" ? "Crie uma senha" : "Sua senha"}
+                minLength={mode === "register" ? 8 : 1}
+                maxLength={128}
                 required
               />
-            </label>
-          )}
+            </div>
 
-          <label className="field">
-            <span className="field__label">E-mail</span>
-            <input
-              className="input"
-              type="email"
-              inputMode="email"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              onBlur={() => setEmail((v) => cleanEmail(v))}
-              autoComplete="email"
-              maxLength={254}
-              required
-            />
-          </label>
+            <button type="submit" className="btn btn--primary btn--lg btn--block btn--glow" disabled={submitting}>
+              {submitting ? copy.busy : copy.submit}
+              {!submitting && <ArrowRight size={18} weight="bold" />}
+            </button>
+          </form>
 
-          <PasswordInput
-            label={mode === "register" ? "Senha (mínimo 8 caracteres)" : "Senha"}
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-            autoComplete={mode === "register" ? "new-password" : "current-password"}
-            minLength={mode === "register" ? 8 : 1}
-            maxLength={128}
-            required
-          />
-
-          <FormErrors error={error} />
-
-          <button type="submit" className="btn btn--primary btn--lg btn--block" disabled={submitting}>
-            {submitting ? copy.busy : copy.submit}
-            {!submitting && <ArrowRight size={18} weight="bold" />}
-          </button>
-        </form>
+          <p className="auth__alt">
+            {mode === "login" ? "Ainda não tem conta? " : "Já tem conta? "}
+            <Link to={mode === "login" ? "/register" : "/login"} replace state={location.state}>
+              {mode === "login" ? "Crie agora" : "Entre aqui"}
+            </Link>
+          </p>
+        </div>
       </div>
     </div>
   );

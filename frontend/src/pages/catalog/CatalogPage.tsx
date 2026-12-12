@@ -1,4 +1,4 @@
-import { ArrowClockwise, Rows, SquaresFour } from "@phosphor-icons/react";
+import { Rows, SquaresFour } from "@phosphor-icons/react";
 import { useMemo, useState, type CSSProperties } from "react";
 import { Link } from "react-router";
 import type { Catalog, CategoryRef } from "../../api/catalog";
@@ -137,14 +137,7 @@ export function CatalogPage({ level }: { level: Level }) {
 
         {loading && !data && <LoadingState label={`Carregando ${config.title.toLowerCase()}…`} />}
 
-        {error !== null && (
-          <div className="stack">
-            <FormErrors error={error} />
-            <button type="button" className="btn" onClick={reload}>
-              <ArrowClockwise size={18} /> Tentar de novo
-            </button>
-          </div>
-        )}
+        {error !== null && !data && <FormErrors error={error} onRetry={reload} />}
 
         {data && items.length === 0 && <CatalogEmpty level={level} message={config.empty} />}
 

@@ -1,5 +1,5 @@
 import { forwardRef, useRef, type ButtonHTMLAttributes, type ReactNode } from "react";
-import { dur, gsap } from "../lib/motion";
+import { DURATION, dur, EASE, gsap } from "../lib/motion";
 
 type Props = Omit<ButtonHTMLAttributes<HTMLButtonElement>, "aria-label"> & {
   label: string;
@@ -21,8 +21,9 @@ export const IconButton = forwardRef<HTMLButtonElement, Props>(function IconButt
     else if (forwardedRef) forwardedRef.current = node;
   };
 
-  const press = (scale: number, ease: string) => {
-    if (localRef.current) gsap.to(localRef.current, { scale, duration: dur(0.18), ease, overwrite: "auto" });
+  const press = (scale: number) => {
+    if (localRef.current)
+      gsap.to(localRef.current, { scale, duration: dur(DURATION.fast), ease: EASE.out, overwrite: "auto" });
   };
 
   const classes = ["icon-btn", glass && "icon-btn--glass", size === "sm" && "icon-btn--sm", className]
@@ -38,15 +39,15 @@ export const IconButton = forwardRef<HTMLButtonElement, Props>(function IconButt
       title={label}
       aria-pressed={active}
       onPointerDown={(event) => {
-        press(0.9, "power2.out");
+        press(0.92);
         onPointerDown?.(event);
       }}
       onPointerUp={(event) => {
-        press(1, "back.out(3)");
+        press(1);
         onPointerUp?.(event);
       }}
       onPointerLeave={(event) => {
-        press(1, "power2.out");
+        press(1);
         onPointerLeave?.(event);
       }}
       {...rest}

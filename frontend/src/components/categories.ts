@@ -19,37 +19,37 @@ import { iconByName } from "./iconLibrary";
 export type CategoryStyle = { name: string; icon: Icon; color: string; bg: string };
 
 export const CATEGORY_STYLES: Record<string, CategoryStyle> = {
-  "front-end": { name: "Front-end", icon: Browser, color: "#1D4ED8", bg: "#EFF6FF" },
-  "back-end": { name: "Back-end", icon: HardDrives, color: "#4338CA", bg: "#EEF2FF" },
-  api: { name: "API", icon: PlugsConnected, color: "#0F766E", bg: "#F0FDFA" },
-  "ui-ux": { name: "UI/UX", icon: Swatches, color: "#7E22CE", bg: "#FAF5FF" },
-  design: { name: "Design", icon: PenNib, color: "#BE185D", bg: "#FDF2F8" },
-  "banco-de-dados": { name: "Banco de Dados", icon: Database, color: "#B45309", bg: "#FFFBEB" },
-  fundamentos: { name: "Fundamentos", icon: Cube, color: "#047857", bg: "#ECFDF5" },
-  devops: { name: "DevOps", icon: Cloud, color: "#0369A1", bg: "#F0F9FF" },
-  testes: { name: "Testes", icon: ShieldCheck, color: "#4D7C0F", bg: "#F7FEE7" },
-  mobile: { name: "Mobile", icon: DeviceMobile, color: "#C2410C", bg: "#FFF7ED" },
-  arquitetura: { name: "Arquitetura", icon: TreeStructure, color: "#334155", bg: "#F1F5F9" },
-  git: { name: "Git", icon: GitBranch, color: "#B91C1C", bg: "#FEF2F2" },
+  "front-end": { name: "Front-end", icon: Browser, color: "#456aa8", bg: "#e3e8f1" },
+  "back-end": { name: "Back-end", icon: HardDrives, color: "#5a5aa6", bg: "#e7e5f1" },
+  api: { name: "API", icon: PlugsConnected, color: "#3d7772", bg: "#dde9e6" },
+  "ui-ux": { name: "UI/UX", icon: Swatches, color: "#7d5aa3", bg: "#ece5f0" },
+  design: { name: "Design", icon: PenNib, color: "#a6587a", bg: "#f1e3e8" },
+  "banco-de-dados": { name: "Banco de Dados", icon: Database, color: "#9a7234", bg: "#f1e9d9" },
+  fundamentos: { name: "Fundamentos", icon: Cube, color: "#3f7a60", bg: "#dfebe3" },
+  devops: { name: "DevOps", icon: Cloud, color: "#3f7195", bg: "#e0e9ef" },
+  testes: { name: "Testes", icon: ShieldCheck, color: "#677d3c", bg: "#e8ecdc" },
+  mobile: { name: "Mobile", icon: DeviceMobile, color: "#a8653e", bg: "#f2e6db" },
+  arquitetura: { name: "Arquitetura", icon: TreeStructure, color: "#4e5566", bg: "#e5e4e6" },
+  git: { name: "Git", icon: GitBranch, color: "#a65450", bg: "#f2e2df" },
 };
 
-const NEUTRAL = { color: "#475569", bg: "#EEF0F3" };
+const NEUTRAL = { color: "#5d6270", bg: "#e7e5e4" };
 
 export const CATEGORY_COLORS: Record<string, { label: string; color: string; bg: string }> = {
-  azul: { label: "Azul", color: "#1D4ED8", bg: "#EFF6FF" },
-  indigo: { label: "Índigo", color: "#4338CA", bg: "#EEF2FF" },
-  violeta: { label: "Violeta", color: "#7E22CE", bg: "#FAF5FF" },
-  rosa: { label: "Rosa", color: "#BE185D", bg: "#FDF2F8" },
-  vermelho: { label: "Vermelho", color: "#B91C1C", bg: "#FEF2F2" },
-  laranja: { label: "Laranja", color: "#C2410C", bg: "#FFF7ED" },
-  ambar: { label: "Âmbar", color: "#B45309", bg: "#FFFBEB" },
-  lima: { label: "Lima", color: "#4D7C0F", bg: "#F7FEE7" },
-  verde: { label: "Verde", color: "#047857", bg: "#ECFDF5" },
-  petroleo: { label: "Petróleo", color: "#0F766E", bg: "#F0FDFA" },
-  celeste: { label: "Celeste", color: "#0369A1", bg: "#F0F9FF" },
-  ardosia: { label: "Ardósia", color: "#334155", bg: "#F1F5F9" },
-  android: { label: "Android", color: "#2F7D32", bg: "#EEF8EC" },
-  ios: { label: "iOS", color: "#0A62C9", bg: "#EAF3FF" },
+  azul: { label: "Azul", color: "#456aa8", bg: "#e3e8f1" },
+  indigo: { label: "Índigo", color: "#5a5aa6", bg: "#e7e5f1" },
+  violeta: { label: "Violeta", color: "#7d5aa3", bg: "#ece5f0" },
+  rosa: { label: "Rosa", color: "#a6587a", bg: "#f1e3e8" },
+  vermelho: { label: "Vermelho", color: "#a65450", bg: "#f2e2df" },
+  laranja: { label: "Laranja", color: "#a8653e", bg: "#f2e6db" },
+  ambar: { label: "Âmbar", color: "#9a7234", bg: "#f1e9d9" },
+  lima: { label: "Lima", color: "#677d3c", bg: "#e8ecdc" },
+  verde: { label: "Verde", color: "#3f7a60", bg: "#dfebe3" },
+  petroleo: { label: "Petróleo", color: "#3d7772", bg: "#dde9e6" },
+  celeste: { label: "Celeste", color: "#3f7195", bg: "#e0e9ef" },
+  ardosia: { label: "Ardósia", color: "#4e5566", bg: "#e5e4e6" },
+  android: { label: "Android", color: "#4c7c4e", bg: "#e2ebdf" },
+  ios: { label: "iOS", color: "#3f6aa9", bg: "#e2e8f1" },
 };
 
 export type CategoryInput = string | { slug: string; icon?: string | null; color?: string | null; name?: string };

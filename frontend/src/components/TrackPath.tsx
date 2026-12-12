@@ -1,6 +1,6 @@
 import { Check, Lock } from "@phosphor-icons/react";
 import { useRef } from "react";
-import { dur, gsap, stagger, useGSAP } from "../lib/motion";
+import { DURATION, dur, EASE, enterFrom, gsap, STAGGER, stagger, useGSAP } from "../lib/motion";
 import { CourseCard, type CourseCardProps } from "./CourseCard";
 
 export type TrackCourse = Omit<CourseCardProps, "selected" | "onSelect" | "showPosition"> & { id: string };
@@ -18,19 +18,12 @@ export function TrackPath({ courses, selectedId, onSelect, animationKey }: Props
 
   useGSAP(
     () => {
-      gsap.from(".trail__item", {
-        y: 14,
-        autoAlpha: 0,
-        duration: dur(0.45),
-        stagger: stagger(0.07),
-        ease: "power2.out",
-        clearProps: "transform,opacity,visibility",
-      });
+      gsap.from(".trail__item", enterFrom({ stagger: stagger(STAGGER) }));
       gsap.from(".trail__node", {
-        scale: 0.6,
-        duration: dur(0.5),
-        stagger: stagger(0.07),
-        ease: "back.out(2)",
+        scale: 0.7,
+        duration: dur(DURATION.enter),
+        stagger: stagger(STAGGER),
+        ease: EASE.out,
         clearProps: "transform",
       });
     },

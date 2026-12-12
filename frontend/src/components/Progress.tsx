@@ -1,5 +1,5 @@
 import { useRef } from "react";
-import { dur, gsap, useGSAP } from "../lib/motion";
+import { DURATION, dur, EASE, gsap, useGSAP } from "../lib/motion";
 
 const clamp01 = (value: number) => Math.min(1, Math.max(0, Number.isFinite(value) ? value : 0));
 
@@ -9,7 +9,8 @@ export function ProgressBar({ value, label = "Progresso" }: { value: number; lab
 
   useGSAP(
     () => {
-      gsap.to(fillRef.current, { width: `${v * 100}%`, duration: dur(0.7), ease: "power2.out" });
+      // scaleX em vez de width: roda na GPU, sem recalcular layout.
+      gsap.to(fillRef.current, { scaleX: v, duration: dur(DURATION.fill), ease: EASE.out });
     },
     { dependencies: [v] },
   );
@@ -42,8 +43,8 @@ export function ProgressRing({ value, size = 88, stroke = 8, label = "Progresso"
     () => {
       gsap.to(circleRef.current, {
         strokeDashoffset: circumference * (1 - v),
-        duration: dur(0.9),
-        ease: "power2.out",
+        duration: dur(DURATION.fill),
+        ease: EASE.out,
       });
     },
     { dependencies: [v, circumference] },

@@ -1,7 +1,7 @@
 import { Export, FileMd, FilePdf, Moon, Printer, Sun, Target, Timer } from "@phosphor-icons/react";
 import { useEffect, useRef, useState } from "react";
 import { IconButton } from "../components/IconButton";
-import { dur, gsap, useGSAP } from "../lib/motion";
+import { dur, gsap, useGSAP, DURATION, EASE } from "../lib/motion";
 import { useTheme } from "../theme/ThemeContext";
 import { useToast } from "../toast/ToastContext";
 import { downloadMarkdown, useExportContext } from "./ExportContext";
@@ -35,7 +35,7 @@ export function Dock() {
   useGSAP(
     () => {
       if (menuOpen && menuRef.current) {
-        gsap.from(menuRef.current, { y: 8, autoAlpha: 0, scale: 0.97, duration: dur(0.25), ease: "power2.out" });
+        gsap.from(menuRef.current, { y: 8, autoAlpha: 0, scale: 0.97, duration: dur(DURATION.base), ease: EASE.out });
       }
     },
     { dependencies: [menuOpen] },
